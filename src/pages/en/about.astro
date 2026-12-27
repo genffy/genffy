@@ -1,0 +1,8 @@
+---
+import SinglePage from '../../components/SinglePage.astro';
+import { getPage } from '../../lib/content';
+
+const page = await getPage('en', 'about');
+if (!page) throw new Error('content missing: src/content/pages/en/about.md');
+---
+<SinglePage page={page} lang="en" path="/en/about/" other={{ lang: 'zh', path: '/about/' }} />

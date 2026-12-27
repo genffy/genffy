@@ -1,0 +1,151 @@
+---
+// Client-side search over the same-origin /index.json (connect-src is 'self', so no third-party search).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LANGS, type Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const site = LANGS[lang];
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+const path = `${site.prefix}/search/`;
+const indexPath = `${site.prefix}/index.json`;
+---
+
+<BaseLayout lang={lang} title={`${site.ui.search} | ${site.title}`} description={site.description} path={path}>
+  <header class="page-header">
+    <h1>
+      {site.ui.search}&nbsp;
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+    </h1>
+    <div class="post-meta">
+      <span>{site.ui.languageLabel}</span>
+      <ul class="i18n_list">
+        <li><a href={`${other === 'en' ? '/en' : ''}/search/`} hreflang={other}>{LANGS[other].languageName}</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <div id="searchbox" class="searchbox" data-index={indexPath} data-empty={site.ui.searchNoResults}>
+    <input id="searchInput" disabled placeholder={site.ui.searchPlaceholder} aria-label="search" type="search" autocomplete="off" maxlength="64" />
+    <ul id="searchResults" class="searchResults" aria-label="search results"></ul>
+  </div>
+
+  <script>
+    const input = document.getElementById('searchInput') as HTMLInputElement | null;
+    const results = document.getElementById('searchResults');
+    const box = document.getElementById('searchbox');
+    if (!input || !results || !box) throw new Error('search page markup missing');
+    const indexUrl = box.dataset.index ?? '/index.json';
+    const emptyText = box.dataset.empty ?? '';
+
+    interface SearchItem {
+      title: string;
+      permalink: string;
+      date?: string;
+      summary?: string;
+      content?: string;
+    }
+
+    let index: SearchItem[] = [];
+    try {
+      const response = await fetch(indexUrl);
+      if (response.ok) index = await response.json();
+    } catch (error) {
+      console.error('search index failed to load', error);
+    }
+    input.disabled = false;
+
+    const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ENTITIES[char]);
+
+    /** Surround every case-insensitive occurrence of `needle` with <mark>. */
+    const highlight = (text: string, needle: string) => {
+      const lower = text.toLowerCase();
+      const target = needle.toLowerCase();
+      if (!target) return escapeHtml(text);
+      let out = '';
+      let position = 0;
+      let found = lower.indexOf(target, position);
+      while (found !== -1) {
+        out += escapeHtml(text.slice(position, found)) + '<mark>' + escapeHtml(text.slice(found, found + target.length)) + '</mark>';
+        position = found + target.length;
+        found = lower.indexOf(target, position);
+      }
+      return out + escapeHtml(text.slice(position));
+    };
+
+    /** Weighted substring match: title counts most, then summary, then body. CJK needs no tokenising. */
+    const search = (query: string) => {
+      const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return [];
+      return index
+        .map((item) => {
+          const title = item.title.toLowerCase();
+          const summary = (item.summary ?? '').toLowerCase();
+          const content = (item.content ?? '').toLowerCase();
+          let score = 0;
+          for (const token of tokens) {
+            if (title.startsWith(token)) score += 4;
+            if (title.includes(token)) score += 8;
+            if (summary.includes(token)) score += 3;
+            if (content.includes(token)) score += 1;
+          }
+          return { item, score };
+        })
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 20);
+    };
+
+    const render = (query: string) => {
+      const matches = search(query);
+      results.innerHTML = '';
+      if (!query.trim()) return;
+      if (!matches.length) {
+        const li = document.createElement('li');
+        li.className = 'search-empty-item';
+        li.textContent = emptyText;
+        results.appendChild(li);
+        return;
+      }
+      for (const { item } of matches) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'entry-link';
+        link.href = item.permalink;
+        link.setAttribute('aria-label', `search result for ${item.title}`);
+        const title = document.createElement('span');
+        title.className = 'search-title';
+        title.innerHTML = highlight(item.title, query.trim());
+        const meta = document.createElement('span');
+        meta.className = 'search-meta';
+        meta.textContent = item.date ?? '';
+        li.append(link, title, meta);
+        results.appendChild(li);
+      }
+    };
+
+    input.addEventListener('input', () => render(input.value));
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        const first = results.querySelector<HTMLAnchorElement>('a.entry-link');
+        if (first) window.location.assign(first.getAttribute('href') ?? '/');
+      } else if (event.key === 'Escape') {
+        input.value = '';
+        render('');
+      }
+    });
+    input.focus({ preventScroll: true });
+  </script>
+</BaseLayout>
+
+<style>
+  .search-empty-item {
+    justify-content: flex-start;
+    color: var(--secondary);
+    font-weight: 400;
+  }
+</style>

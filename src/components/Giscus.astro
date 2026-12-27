@@ -1,0 +1,26 @@
+---
+// giscus comments, the same configuration as before (repoId / categoryId / mapping kept so existing
+// discussion threads stay attached to their URLs). BaseLayout keeps its theme in sync with the site's.
+import { SITE } from '../config/site';
+
+const g = SITE.giscus;
+---
+
+<div class="custom-comment">
+  <script
+    is:inline
+    src="https://giscus.app/client.js"
+    data-repo={g.repo}
+    data-repo-id={g.repoId}
+    data-category={g.category}
+    data-category-id={g.categoryId}
+    data-mapping={g.mapping}
+    data-strict={g.strict}
+    data-reactions-enabled={g.reactionsEnabled}
+    data-emit-metadata={g.emitMetadata}
+    data-input-position={g.inputPosition}
+    data-theme="preferred_color_scheme"
+    data-lang={g.lang}
+    crossorigin="anonymous"
+    async></script>
+</div>

@@ -1,0 +1,8 @@
+---
+import TaxonomyPage from '../../../components/TaxonomyPages.astro';
+import { getPublishedPosts } from '../../../lib/content';
+import { collectTerms } from '../../../lib/taxonomy';
+
+const posts = await getPublishedPosts('en');
+---
+<TaxonomyPage lang="en" taxonomy="series" terms={collectTerms(posts, 'series')} />

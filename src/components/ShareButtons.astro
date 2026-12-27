@@ -1,0 +1,39 @@
+---
+// Share buttons under a post or page (same set and order as the previous site).
+import { SHARE_BUTTONS, SITE } from '../config/site';
+
+interface Props {
+  title: string;
+  /** Site-relative path of the page. */
+  path: string;
+  tags?: string[];
+  /** aria-label of the list, e.g. "share <title>". */
+  label: string;
+}
+
+const { title, path, tags = [], label } = Astro.props;
+const url = new URL(path, SITE.url + '/').href;
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+const links: Record<string, string> = {
+  x: `https://x.com/intent/tweet/?text=${encodedTitle}&url=${encodedUrl}&hashtags=${encodeURIComponent(tags.join(','))}`,
+  linkedin: `https://www.linkedin.com/shareArticle?mini=true&url=${encodedUrl}&title=${encodedTitle}&summary=${encodedTitle}&source=${encodedUrl}`,
+  reddit: `https://reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`,
+  facebook: `https://facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+  whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(`${title} - ${url}`)}`,
+  telegram: `https://telegram.me/share/url?text=${encodedTitle}&url=${encodedUrl}`,
+  ycombinator: `https://news.ycombinator.com/submitlink?t=${encodedTitle}&u=${encodedUrl}`,
+};
+---
+
+<ul class="share-buttons" aria-label={label}>
+  {
+    SHARE_BUTTONS.map((button) => (
+      <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label={`${label} on ${button.name}`} href={links[button.name]}>
+          <Fragment set:html={button.svg} />
+        </a>
+      </li>
+    ))
+  }
+</ul>

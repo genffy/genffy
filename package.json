@@ -1,32 +1,38 @@
 {
   "name": "genffy",
-  "version": "1.0.1",
-  "description": "blog",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "genffy.com - personal site (Astro + Cloudflare Workers Static Assets)",
+  "private": true,
+  "type": "module",
   "packageManager": "pnpm@9.4.0",
   "scripts": {
-    "hsk": "husky install",
-    "dev": "hugo server",
-    "init": "git submodule init && git submodule update --remote",
-    "build": "hugo --minify --cleanDestinationDir",
-    "deploy:preview": "hugo --minify --cleanDestinationDir && wrangler deploy --env preview",
-    "deploy": "hugo --minify --cleanDestinationDir && wrangler deploy"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "deploy": "pnpm build && wrangler deploy",
+    "deploy:preview": "pnpm build && wrangler deploy --env preview",
+    "baseline": "node scripts/build-url-baseline.mjs",
+    "check:routes": "node scripts/check-routes.mjs dist docs/url-baseline.txt",
+    "check:media": "node scripts/check-media.mjs",
+    "verify": "pnpm check:routes && pnpm check:media"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/genffy/genffy.git"
   },
-  "author": "",
+  "author": "genffy",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/genffy/genffy/issues"
   },
   "homepage": "https://genffy.com/",
+  "dependencies": {
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/rss": "4.0.20",
+    "astro": "7.5.3"
+  },
   "devDependencies": {
-    "ali-oss": "^6.17.1",
-    "dotenv": "^16.0.3",
-    "fast-glob": "^3.2.12",
-    "husky": "^8.0.3",
+    "@astrojs/markdown-remark": "7.4.0",
     "wrangler": "4.150.0"
   }
 }

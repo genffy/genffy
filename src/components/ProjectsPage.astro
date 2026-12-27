@@ -1,0 +1,29 @@
+---
+// Page shell for /projects/ and /en/projects/ (symmetric bilingual pages, 1:1 language switch).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectsView from './projects/ProjectsView.astro';
+import '../styles/projects.css';
+import { LANGS, type Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const site = LANGS[lang];
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+const path = `${site.prefix}/projects/`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${site.ui.projects} | ${site.title}`}
+  description={lang === 'zh'
+    ? 'genffy 的个人作品集：一些想法落地后的样子。'
+    : "genffy's portfolio: ideas, shipped."}
+  path={path}
+  alternates={{ [lang]: path, [other]: `${other === 'en' ? '/en' : ''}/projects/` }}
+  bodyClass="projects-page"
+>
+  <ProjectsView lang={lang} />
+</BaseLayout>

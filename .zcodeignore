@@ -3,7 +3,11 @@
 
 node_modules
 
-public
+dist
+.astro
+
+# wrangler 本地状态
+.wrangler/
 
 # ===== ↑ 以上同步自 .gitignore（「从 .gitignore 同步」只重写以上部分）=====
 .git/

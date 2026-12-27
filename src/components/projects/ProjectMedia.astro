@@ -1,0 +1,132 @@
+---
+// Renders a project's visual stage on the Bento tile (and as fallback inside the detail drawer):
+//   - image     : recessed museum-mat frame + optional silent hover loop video
+//   - phone     : dark wet-asphalt vertical device showcase + optional status pill & hover video
+//   - blueprint : desensitized dot-grid 3-node architecture card for work / confidential systems
+//   - terminal  : dark native CLI session window for scripts & command-line tools
+import { resolveText, type Lang, type Project, type ProjectAccent } from '../../data/projects';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  /** When rendered inside the drawer, skips hover-only video attachment and fills naturally. */
+  inDrawer?: boolean;
+}
+
+const { project, lang, inDrawer = false } = Astro.props;
+const { media } = project;
+const name = resolveText(project.name, lang);
+
+const accentVar = (accent?: ProjectAccent) => {
+  if (accent === 'yellow') return 'var(--gf-yellow)';
+  if (accent === 'blue') return 'var(--gf-link)';
+  return 'var(--gf-red)';
+};
+---
+
+{
+  media.type === 'image' && (
+    <div class:list={['bento-mat', { 'bento-mat--drawer': inDrawer }]}>
+      <div class="bento-mat-frame">
+        <img
+          src={media.src}
+          alt={media.alt ? media.alt[lang] : `${name} – ${project.format[lang]}`}
+          loading={inDrawer ? 'eager' : 'lazy'}
+          decoding="async"
+          width="1280"
+          height="800"
+        />
+        {!inDrawer && media.video && (
+          <div class="bento-hover-video" aria-hidden="true">
+            <video muted playsinline loop preload="none" data-src={media.video} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+{
+  media.type === 'phone' && (
+    <div class:list={['bento-phone', { 'bento-phone--drawer': inDrawer }]}>
+      <img
+        src={media.src}
+        alt={media.alt ? media.alt[lang] : `${name} – ${project.format[lang]}`}
+        loading={inDrawer ? 'eager' : 'lazy'}
+        decoding="async"
+        width="540"
+        height="960"
+      />
+      {media.pill && (
+        <span class="bento-phone-pill">
+          <span class="bento-phone-dot" aria-hidden="true" />
+          {media.pill}
+        </span>
+      )}
+      {!inDrawer && media.video && (
+        <div class="bento-hover-video" aria-hidden="true">
+          <video muted playsinline loop preload="none" data-src={media.video} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+{
+  media.type === 'blueprint' && (
+    <div class:list={['bento-blueprint', { 'bento-blueprint--drawer': inDrawer }]} role="img" aria-label={`${name} – ${media.kicker}`}>
+      <div class="bp-top">
+        <span class="bp-kicker">{media.kicker}</span>
+        {media.metric && <span class="bp-metric">{media.metric}</span>}
+      </div>
+      <div class="bp-nodes">
+        {media.nodes.map((node) => (
+          <div class:list={['bp-node', { 'bp-node--focus': node.focus }]} style={`--node-accent: ${accentVar(node.accent)}`}>
+            <div class="bp-node-head">
+              <span class="bp-node-bar" aria-hidden="true" />
+              <span class="bp-node-step">{node.step}</span>
+            </div>
+            <div class="bp-node-title">{node.title[lang]}</div>
+            <div class="bp-node-sub">{node.sub}</div>
+          </div>
+        ))}
+      </div>
+      {media.footnote && (
+        <div class="bp-foot">
+          <span>● {media.footnote[lang]}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+{
+  media.type === 'terminal' && (
+    <div class:list={['bento-terminal', { 'bento-terminal--drawer': inDrawer }]} role="img" aria-label={`${name} CLI preview`}>
+      <div class="term-bar">
+        <span class="term-dots" aria-hidden="true">
+          <i class="term-dot term-dot--red" />
+          <i class="term-dot term-dot--yellow" />
+          <i class="term-dot term-dot--blue" />
+        </span>
+        <span class="term-title">{media.title ?? `zsh — ${project.id}`}</span>
+        <span class="term-badge">CLI</span>
+      </div>
+      <div class="term-body">
+        <div class="term-cmd">
+          <span class="term-prompt">$</span>
+          <span>{media.command}</span>
+        </div>
+        {media.lines.map((line, i) => (
+          <div class:list={['term-line', { 'term-line--accent': i === media.lines.length - 1 }]}>{line}</div>
+        ))}
+      </div>
+      {media.footer && (
+        <div class="term-foot">
+          <span>{media.footer}</span>
+          <span>● ready</span>
+        </div>
+      )}
+    </div>
+  )
+}

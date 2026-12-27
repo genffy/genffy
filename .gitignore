@@ -3,7 +3,9 @@
 
 node_modules
 
-public
+# Astro build output (wrangler uploads dist/ as Workers Static Assets)
+dist
+.astro
 
 # wrangler 本地状态
 .wrangler/

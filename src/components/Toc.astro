@@ -1,0 +1,39 @@
+---
+// Collapsible table of contents (a <details>, closed unless the frontmatter says TocOpen).
+import type { TocNode } from '../lib/content';
+
+export interface Props {
+  items: TocNode[];
+  title: string;
+  open?: boolean;
+  /** Internal: render a nested list without the <details> wrapper. */
+  nested?: boolean;
+}
+
+const { items, title, open = false, nested = false } = Astro.props;
+const List = Astro.self;
+---
+
+{
+  nested ? (
+    <ul>
+      {items.map((item) => (
+        <li>
+          <a href={`#${item.slug}`} aria-label={item.text}>{item.text}</a>
+          {item.children.length > 0 && <List items={item.children} title={title} nested />}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    items.length > 0 && (
+      <details class="toc" open={open}>
+        <summary accesskey="c" title="(Alt + C)">
+          <span class="title">{title}</span>
+        </summary>
+        <div class="inner">
+          <List items={items} title={title} nested />
+        </div>
+      </details>
+    )
+  )
+}

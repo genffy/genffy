@@ -1,0 +1,8 @@
+---
+import PostsListPage from '../../../components/PostsListPage.astro';
+import { postsPagePaths, textsFor } from '../../../lib/routes';
+
+export const getStaticPaths = () => postsPagePaths('zh');
+const { page, total, items } = Astro.props;
+---
+<PostsListPage lang="zh" page={page} total={total} items={await textsFor(items)} />

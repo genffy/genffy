@@ -1,0 +1,9 @@
+---
+import PostPage from '../../../layouts/PostPage.astro';
+import { postPaths } from '../../../lib/routes';
+
+// Rest parameter: nested ids (202504/git-multi-account-manage) and flat ones (sse-what-why-how) both work.
+export const getStaticPaths = () => postPaths('en');
+const { post, translations } = Astro.props;
+---
+<PostPage post={post} lang="en" translations={translations} />

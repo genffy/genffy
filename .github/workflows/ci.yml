@@ -1,0 +1,53 @@
+name: CI
+
+# Every PR and push to main: the site must build without warnings and cover the public URL contract.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        # 版本读 package.json 的 packageManager 字段
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        # 零警告是门禁的一部分：构建日志里出现 warning 即失败
+        run: |
+          set -euo pipefail
+          pnpm build 2>&1 | tee build.log
+          if grep -qiE '\[warn|warning|⚠' build.log; then
+            echo "FAIL: build produced warnings:"
+            grep -iE '\[warn|warning|⚠' build.log
+            exit 1
+          fi
+
+      - name: Check routes against the URL baseline
+        run: node scripts/check-routes.mjs dist docs/url-baseline.txt
+
+      - name: Check media budget
+        run: node scripts/check-media.mjs

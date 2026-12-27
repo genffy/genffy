@@ -1,0 +1,87 @@
+---
+// Taxonomy pages: the landing page of a taxonomy (every term with its post count) and a single
+// term's page (breadcrumb, title with RSS link, the posts, pagination). Includes the page shell.
+import { LANGS, type Lang } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Pagination from './Pagination.astro';
+import PostCard from './PostCard.astro';
+import { paginationLinks, type Post, type PostText } from '../lib/content';
+import type { Taxonomy } from '../lib/taxonomy';
+import { taxonomyBase, termPath, type Term } from '../lib/taxonomy';
+
+export interface Props {
+  lang: Lang;
+  taxonomy: Taxonomy;
+  /** Every term of the taxonomy (index mode) or just the current one (term mode). */
+  terms: Term[];
+  /** Posts on this page with their rendered-text facts, in display order. */
+  posts?: { post: Post; text: PostText }[];
+  page?: number;
+  totalPages?: number;
+}
+
+const { lang, taxonomy, terms, posts, page = 1, totalPages = 1 } = Astro.props;
+const site = LANGS[lang];
+const title = site.taxonomyTitles[taxonomy];
+const isIndex = posts === undefined;
+const term = isIndex ? undefined : terms[0];
+const base = taxonomyBase(lang, taxonomy);
+const termBase = term ? termPath(lang, taxonomy, term) : base;
+const links = paginationLinks(termBase, page, totalPages);
+const path = page === 1 ? termBase : `${termBase}page/${page}/`;
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+// symmetric pages: the same place in the other language
+const otherPath = lang === 'zh' ? `/en${path}` : path.replace(/^\/en(?=\/)/, '');
+const pageTitle = isIndex ? `${title} | ${site.title}` : `${term?.name ?? title} | ${site.title}`;
+const description = isIndex
+  ? site.description
+  : lang === 'zh'
+    ? `${term?.name ?? ''} 的文章归档`
+    : `Posts filed under ${term?.name ?? ''}`;
+const chevron =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+---
+
+<BaseLayout lang={lang} title={pageTitle} description={description} path={path} alternates={{ [lang]: path, [other]: otherPath }}>
+  {
+    isIndex ? (
+      <>
+        <header class="page-header">
+          <h1>{title}</h1>
+        </header>
+        <ul class="terms-tags">
+          {terms.map((item) => (
+            <li>
+              <a href={termPath(lang, taxonomy, item)}>
+                {item.name} <sup><strong><sup>{item.posts.length}</sup></strong></sup>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      term && (
+        <>
+          <header class="page-header">
+            <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+              <a href={lang === 'zh' ? '/' : '/en/'}>{site.ui.home}</a>
+              <Fragment set:html={chevron} />
+              <a href={base}>{title}</a>
+              <Fragment set:html={chevron} />
+            </nav>
+            <h1>
+              {term.name}
+              <a href={`${termBase}index.xml`} title="RSS" aria-label="RSS">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" height="23" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9" /><path d="M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1" /></svg>
+              </a>
+            </h1>
+          </header>
+          {posts.map(({ post, text }) => (
+            <PostCard post={post} text={text} lang={lang} extraClass="tag-entry" />
+          ))}
+          <Pagination lang={lang} links={links} />
+        </>
+      )
+    )
+  }
+</BaseLayout>

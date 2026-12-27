@@ -1,0 +1,11 @@
+---
+import PostsListPage from '../../../components/PostsListPage.astro';
+import { SITE } from '../../../config/site';
+import { getPublishedPosts, paginate } from '../../../lib/content';
+import { textsFor } from '../../../lib/routes';
+
+// /posts/ is page 1 of the list; /posts/page/N/ lives in page/[page].astro.
+const posts = await getPublishedPosts('en');
+const { items, total } = paginate(posts, 1, SITE.postsPerPage);
+---
+<PostsListPage lang="en" page={1} total={total} items={await textsFor(items)} />

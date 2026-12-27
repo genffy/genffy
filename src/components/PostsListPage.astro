@@ -1,0 +1,43 @@
+---
+// Post list page (/posts/, /en/posts/ and their /page/N/): breadcrumb, title with RSS link, cards, pagination.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Pagination from './Pagination.astro';
+import PostCard from './PostCard.astro';
+import { LANGS, type Lang } from '../config/site';
+import { paginationLinks, type Post, type PostText } from '../lib/content';
+
+export interface Props {
+  lang: Lang;
+  items: { post: Post; text: PostText }[];
+  page: number;
+  total: number;
+}
+
+const { lang, items, page, total } = Astro.props;
+const site = LANGS[lang];
+const prefix = site.prefix;
+const base = `${prefix}/posts/`;
+const links = paginationLinks(base, page, total);
+const title = site.ui.posts;
+const pageTitle = page === 1 ? title : `${title} · ${page}`;
+const path = page === 1 ? base : `${base}page/${page}/`;
+---
+
+<BaseLayout lang={lang} title={pageTitle} description={site.description} path={path}>
+  <header class="page-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+      <a href={lang === 'zh' ? '/' : '/en/'}>{site.ui.home}</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+    </nav>
+    <h1>
+      {title}
+      <a href={`${base}index.xml`} title="RSS" aria-label="RSS">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" height="23" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9" /><path d="M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1" /></svg>
+      </a>
+    </h1>
+  </header>
+
+  {items.map(({ post, text }) => <PostCard post={post} text={text} lang={lang} />)}
+
+  <Pagination lang={lang} links={links} />
+</BaseLayout>

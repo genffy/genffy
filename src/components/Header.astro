@@ -1,0 +1,57 @@
+---
+// Public top bar: logo + title, theme toggle, language switch, main menu.
+import { EXTERNAL_LINK_ICON, LANGS, MOON_ICON, SITE, SUN_ICON, type Lang } from '../config/site';
+
+export interface Props {
+  lang: Lang;
+  /** Site-relative path of the current page (used for the active menu state). */
+  currentPath: string;
+  /** Language switch destinations. */
+  langSwitchTargets: Record<Lang, string>;
+}
+
+const { lang, currentPath, langSwitchTargets } = Astro.props;
+const site = LANGS[lang];
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+const otherSite = LANGS[other];
+
+const isActive = (url: string) => {
+  if (!url.startsWith('/')) return false;
+  return currentPath === url || currentPath.startsWith(`${url.replace(/\/$/, '')}/`);
+};
+---
+
+<header class="header">
+  <nav class="header-nav">
+    <div class="logo">
+      <a href={lang === 'zh' ? '/' : '/en/'} accesskey="h" title={`${site.title} (Alt + H)`}>
+        <img src={SITE.logo.icon} alt="" height={SITE.logo.height} />
+        {site.title}
+      </a>
+      <div class="logo-switches">
+        <button id="theme-toggle" class="theme-toggle" accesskey="t" title={`(${site.ui.toggleTheme})`} aria-label={site.ui.toggleTheme}>
+          <Fragment set:html={MOON_ICON} />
+          <Fragment set:html={SUN_ICON} />
+        </button>
+        <span class="nav-sep">|</span>
+        <ul class="lang-menu">
+          <li>
+            <a href={langSwitchTargets[other]} title={otherSite.languageName} aria-label={otherSite.languageName} hreflang={otherSite.htmlLang}>{otherSite.languageName}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <ul id="menu" class="menu">
+      {
+        site.nav.map((item) => (
+          <li>
+            <a href={item.url} title={item.name} aria-current={isActive(item.url) ? 'page' : undefined}>
+              <span class={isActive(item.url) ? 'active' : undefined}>{item.name}</span>
+              {item.external && <Fragment set:html={`&nbsp;${EXTERNAL_LINK_ICON}`} />}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

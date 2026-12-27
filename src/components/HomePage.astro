@@ -1,0 +1,45 @@
+---
+// Home (profile mode), exactly as before the refactor: avatar with the hard red shadow, title, subtitle,
+// social icons and the two quick buttons. Nothing else lives on the home page.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LANGS, socialIconsFor, type Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const site = LANGS[lang];
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+const prefix = site.prefix;
+const path = lang === 'zh' ? '/' : '/en/';
+const icons = socialIconsFor(lang);
+const buttons = [
+  { name: site.ui.archives, url: `${prefix}/archives/` },
+  { name: site.ui.tags, url: `${prefix}/tags/` },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={site.title}
+  description={site.description}
+  path={path}
+  alternates={{ [lang]: path, [other]: other === 'en' ? '/en/' : '/' }}
+  bodyClass="list"
+>
+  <div class="profile">
+    <div class="profile_inner">
+      <img draggable="false" src={site.profile.imageUrl} alt={site.profile.imageTitle} title={site.profile.imageTitle} height="150" width="150" />
+      <h1>{site.profile.title}</h1>
+      <span>{site.profile.subtitle}</span>
+      <div class="social-icons">
+        {icons.map((icon) => <a href={icon.url} target="_blank" rel="noopener noreferrer me" title={icon.title}><Fragment set:html={icon.svg} /></a>)}
+      </div>
+      <div class="buttons">
+        {buttons.map((button) => <a class="button" href={button.url} rel="noopener" title={button.name}><span class="button-inner">{button.name}</span></a>)}
+      </div>
+    </div>
+  </div>
+
+</BaseLayout>
