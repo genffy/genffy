@@ -195,13 +195,13 @@ const shareNav = (name: string): NavItem => ({ id: 'share', name, url: SITE.shar
 export const LANGS: Record<Lang, LangConfig> = {
   zh: {
     code: 'zh',
-    htmlLang: 'zh',
+    htmlLang: 'zh-CN',
     isDefault: true,
     prefix: '',
     languageName: 'ZH',
     title: '进击的页面仔',
     description: '进击的页面仔（genffy）的个人站：文章、项目与折腾记录。',
-    ogLocale: 'zh',
+    ogLocale: 'zh_CN',
     profile: {
       title: '进击的页面仔',
       subtitle: '',
@@ -253,7 +253,7 @@ export const LANGS: Record<Lang, LangConfig> = {
     languageName: 'EN',
     title: 'genffy',
     description: "genffy's personal site: writing, projects, and experiments.",
-    ogLocale: 'en',
+    ogLocale: 'en_US',
     profile: {
       title: 'genffy',
       subtitle: '',

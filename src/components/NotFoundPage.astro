@@ -11,6 +11,6 @@ const { lang } = Astro.props;
 const site = LANGS[lang];
 ---
 
-<BaseLayout lang={lang} title={`${site.ui.notFoundTitle} | ${site.title}`} description={site.description} path={lang === 'zh' ? '/404.html' : '/en/404.html'}>
+<BaseLayout lang={lang} title={`${site.ui.notFoundTitle} | ${site.title}`} description={site.description} path={lang === 'zh' ? '/404.html' : '/en/404.html'} robots="noindex, nofollow">
   <div class="not-found">404</div>
 </BaseLayout>
