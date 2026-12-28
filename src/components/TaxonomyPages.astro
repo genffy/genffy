@@ -1,13 +1,13 @@
 ---
 // Taxonomy pages: the landing page of a taxonomy (every term with its post count) and a single
 // term's page (breadcrumb, title with RSS link, the posts, pagination). Includes the page shell.
-import { LANGS, type Lang } from '../config/site';
+import { LANGS, SITE, type Lang } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Pagination from './Pagination.astro';
 import PostCard from './PostCard.astro';
-import { paginationLinks, type Post, type PostText } from '../lib/content';
+import { getPublishedPosts, paginationLinks, type Post, type PostText } from '../lib/content';
 import type { Taxonomy } from '../lib/taxonomy';
-import { taxonomyBase, termPath, type Term } from '../lib/taxonomy';
+import { postsForTerm, taxonomyBase, termPath, type Term } from '../lib/taxonomy';
 
 export interface Props {
   lang: Lang;
@@ -17,21 +17,42 @@ export interface Props {
   /** Posts on this page with their rendered-text facts, in display order. */
   posts?: { post: Post; text: PostText }[];
   page?: number;
-  totalPages?: number;
+  total?: number;
 }
 
-const { lang, taxonomy, terms, posts, page = 1, totalPages = 1 } = Astro.props;
+const { lang, taxonomy, terms, posts, page = 1, total = 1 } = Astro.props;
 const site = LANGS[lang];
 const title = site.taxonomyTitles[taxonomy];
 const isIndex = posts === undefined;
 const term = isIndex ? undefined : terms[0];
 const base = taxonomyBase(lang, taxonomy);
 const termBase = term ? termPath(lang, taxonomy, term) : base;
-const links = paginationLinks(termBase, page, totalPages);
+const links = paginationLinks(termBase, page, total);
 const path = page === 1 ? termBase : `${termBase}page/${page}/`;
 const other: Lang = lang === 'zh' ? 'en' : 'zh';
-// symmetric pages: the same place in the other language
-const otherPath = lang === 'zh' ? `/en${path}` : path.replace(/^\/en(?=\/)/, '');
+const otherBase = taxonomyBase(other, taxonomy);
+
+let otherAlternate: string | undefined;
+let otherSwitch = otherBase;
+
+if (isIndex) {
+  otherAlternate = otherBase;
+  otherSwitch = otherBase;
+} else if (term) {
+  const otherPosts = postsForTerm(await getPublishedPosts(other), taxonomy, term.slug);
+  if (otherPosts.length > 0) {
+    const otherTermBase = termPath(other, taxonomy, term);
+    const otherTotal = Math.ceil(otherPosts.length / SITE.postsPerPage);
+    if (page <= otherTotal) {
+      otherAlternate = page === 1 ? otherTermBase : `${otherTermBase}page/${page}/`;
+      otherSwitch = otherAlternate;
+    } else {
+      otherSwitch = otherTermBase;
+    }
+  }
+}
+
+const alternates: Partial<Record<Lang, string>> = otherAlternate ? { [lang]: path, [other]: otherAlternate } : { [lang]: path };
 const pageTitle = isIndex ? `${title} | ${site.title}` : `${term?.name ?? title} | ${site.title}`;
 const description = isIndex
   ? site.description
@@ -42,7 +63,7 @@ const chevron =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 ---
 
-<BaseLayout lang={lang} title={pageTitle} description={description} path={path} alternates={{ [lang]: path, [other]: otherPath }} bodyClass="list">
+<BaseLayout lang={lang} title={pageTitle} description={description} path={path} alternates={alternates} langSwitchHref={{ [other]: otherSwitch }} bodyClass="list">
   {
     isIndex ? (
       <>
