@@ -1,0 +1,38 @@
+---
+// Card used on every list page (posts, home, taxonomy terms).
+import type { Lang } from '../config/site';
+import { LANGS } from '../config/site';
+import { postPath, type Post, type PostText } from '../lib/content';
+
+interface Props {
+  post: Post;
+  text: PostText;
+  lang: Lang;
+  /** Hide the cover (home list, compact contexts). */
+  hideCover?: boolean;
+  /** Extra classes for the <article>, e.g. `tag-entry` hides the cover on taxonomy pages. */
+  extraClass?: string;
+}
+
+const { post, text, lang, hideCover = false, extraClass = '' } = Astro.props;
+const site = LANGS[lang];
+const cover = post.data.cover;
+const href = postPath(lang, post);
+const classes = ['post-entry', extraClass].filter(Boolean).join(' ');
+---
+
+<article class={classes}>
+  {cover && !hideCover && <figure class="entry-cover"><img loading="lazy" src={cover.image} alt={cover.alt ?? ''} /></figure>}
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">{post.data.title}</h2>
+  </header>
+  <div class="entry-content">
+    <p>{text.summary}</p>
+  </div>
+  <footer class="entry-footer">
+    <span title={post.data.date.toISOString()}>{site.ui.formatDate(post.data.date)}</span>&nbsp;·&nbsp;
+    <span>{site.ui.readTime(text.minutes)}</span>&nbsp;·&nbsp;
+    <span>{post.data.author}</span>
+  </footer>
+  <a class="entry-link" aria-label={`post link to ${post.data.title}`} href={href}></a>
+</article>

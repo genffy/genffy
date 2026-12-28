@@ -1,0 +1,441 @@
+---
+// Finalized Modern Bento Portfolio view for /projects/ and /en/projects/.
+// Minimal editorial header -> pure 12-column asymmetric Bento grid with Brand Hard Shadow hover
+// -> native accessible top-layer <dialog closedby="any"> detail drawer with multi-media gallery support.
+import ProjectMedia from './ProjectMedia.astro';
+import { PROJECTS, resolveText, type GalleryItem, type Lang, type Project, type ProjectAccent } from '../../data/projects';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  zh: {
+    kicker: 'SELECTED WORKS',
+    title: '项目',
+    subtitle: '一些想法落地后的样子。',
+    caseBadge: 'Case',
+    closeDrawer: '关闭详情',
+    role: '角色',
+    outcome: '核心结果',
+    context: '背景与思考',
+    highlights: '关键亮点',
+    stack: '技术栈',
+    previewLabel: '界面预览',
+    videoLabel: '演示短片',
+  },
+  en: {
+    kicker: 'SELECTED WORKS',
+    title: 'Projects',
+    subtitle: 'Ideas, shipped.',
+    caseBadge: 'Case',
+    closeDrawer: 'Close details',
+    role: 'Role',
+    outcome: 'Outcome',
+    context: 'Context',
+    highlights: 'Highlights',
+    stack: 'Stack',
+    previewLabel: 'Preview',
+    videoLabel: 'Demo Clip',
+  },
+}[lang];
+
+const defaultAccents: ProjectAccent[] = ['blue', 'red', 'yellow'];
+const accentCssVar = (accent: ProjectAccent) => {
+  if (accent === 'yellow') return 'var(--gf-yellow)';
+  if (accent === 'blue') return 'var(--gf-link)';
+  return 'var(--gf-red)';
+};
+
+const isExternal = (href: string) => /^https?:\/\//i.test(href) && !href.startsWith('https://genffy.com');
+
+/** Build the drawer's gallery slides: explicit `gallery[]`, or auto-derived from `media` when image/phone (+ optional video). */
+function getDrawerSlides(project: Project): GalleryItem[] {
+  if (project.gallery && project.gallery.length > 0) return project.gallery;
+  const slides: GalleryItem[] = [];
+  if (project.media.type === 'image' || project.media.type === 'phone') {
+    slides.push({
+      type: 'image',
+      label: { zh: t.previewLabel, en: t.previewLabel },
+      src: project.media.src,
+      alt: project.media.alt,
+    });
+    if (project.media.video) {
+      slides.push({
+        type: 'video',
+        label: { zh: t.videoLabel, en: t.videoLabel },
+        src: project.media.video,
+        poster: project.media.src,
+      });
+    }
+  }
+  return slides;
+}
+---
+
+<div class="bento-portfolio" data-bento-portfolio>
+  <header class="bento-hero">
+    <div class="bento-kicker">
+      <span class="bento-brand-dots" aria-hidden="true">
+        <i class="bento-dot bento-dot--red" />
+        <i class="bento-dot bento-dot--yellow" />
+        <i class="bento-dot bento-dot--blue" />
+      </span>
+      <span>{t.kicker}</span>
+    </div>
+    <h1 class="bento-title">{t.title}</h1>
+    <p class="bento-subtitle">{t.subtitle}</p>
+  </header>
+
+  <section class="bento-grid" aria-label={t.title}>
+    {
+      PROJECTS.map((project, index) => {
+        const name = resolveText(project.name, lang);
+        const span = project.layout?.span ?? 'half';
+        const surface = project.layout?.surface ?? 'light';
+        const accent = project.layout?.accent ?? defaultAccents[index % defaultAccents.length];
+        const primaryLink = project.links?.find((l) => l.primary) ?? project.links?.[0];
+
+        return (
+          <article
+            class:list={['bento-tile', `bento-span--${span}`, { 'bento-tile--dark': surface === 'dark' }]}
+            style={`--tile-accent: ${accentCssVar(accent)}`}
+          >
+            <ProjectMedia project={project} lang={lang} />
+
+            <div class="bento-body">
+              <div class="bento-meta-row">
+                <div class="bento-meta">
+                  <span class="bento-accent-dot" aria-hidden="true" />
+                  <span>{project.format[lang]}</span>
+                  <span class="bento-sep" aria-hidden="true">·</span>
+                  <span>{project.year}</span>
+                </div>
+
+                {primaryLink ? (
+                  <a
+                    class="bento-ext-btn"
+                    href={primaryLink.href}
+                    title={primaryLink.label[lang]}
+                    aria-label={`${name}: ${primaryLink.label[lang]}`}
+                    {...(isExternal(primaryLink.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    ↗
+                  </a>
+                ) : (
+                  <span class="bento-case-pill">{t.caseBadge}</span>
+                )}
+              </div>
+
+              <div class="bento-copy">
+                <h2 class="bento-card-title">
+                  <button
+                    type="button"
+                    class="bento-card-trigger"
+                    data-open-project={project.id}
+                    aria-haspopup="dialog"
+                  >
+                    {name}
+                  </button>
+                </h2>
+                <p class="bento-card-tagline">{project.tagline[lang]}</p>
+              </div>
+
+              <div class="bento-foot">
+                <span class="bento-outcome">{project.outcome[lang]}</span>
+                <div class="bento-stack-preview">
+                  {project.stack.slice(0, 2).map((tech) => (
+                    <span class="bento-tech">{tech}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })
+    }
+  </section>
+
+  {/* Pre-rendered drawer templates (SSG-safe, zero string-concatenation XSS, supports multi-media galleries) */}
+  {
+    PROJECTS.map((project, index) => {
+      const name = resolveText(project.name, lang);
+      const surface = project.layout?.surface ?? 'light';
+      const accent = project.layout?.accent ?? defaultAccents[index % defaultAccents.length];
+      const slides = getDrawerSlides(project);
+
+      return (
+        <template data-drawer-template={project.id} data-accent={accentCssVar(accent)} data-kicker={`${project.format[lang]} · ${project.year}`}>
+          <div class="drawer-media-wrap">
+            {slides.length > 0 ? (
+              <div class="drawer-gallery" data-gallery>
+                <div class="drawer-slides">
+                  {slides.map((slide, slideIdx) => (
+                    <div class:list={['drawer-slide', { 'drawer-slide--dark': surface === 'dark' }]} data-slide-panel={slideIdx} hidden={slideIdx !== 0}>
+                      {slide.type === 'image' && (
+                        <img
+                          src={slide.src}
+                          alt={slide.alt ? slide.alt[lang] : `${name} – ${slide.label[lang]}`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      {slide.type === 'video' && (
+                        <video controls playsinline preload="metadata" poster={slide.poster} src={slide.src} />
+                      )}
+                      {slide.type === 'embed' && (
+                        <iframe
+                          src={slide.src}
+                          title={`${name} – ${slide.label[lang]}`}
+                          loading="lazy"
+                          allowfullscreen
+                          referrerpolicy="strict-origin-when-cross-origin"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {slides.length > 1 && (
+                  <div class="drawer-gallery-tabs" role="tablist">
+                    {slides.map((slide, slideIdx) => (
+                      <button
+                        type="button"
+                        role="tab"
+                        class="drawer-tab"
+                        data-slide-tab={slideIdx}
+                        aria-selected={slideIdx === 0 ? 'true' : 'false'}
+                      >
+                        {slide.label[lang]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div class="drawer-stage-fallback">
+                <ProjectMedia project={project} lang={lang} inDrawer={true} />
+              </div>
+            )}
+          </div>
+
+          <div class="drawer-header-block">
+            <h2 id="drawer-title" class="drawer-title">{name}</h2>
+            <p class="drawer-tagline">{project.tagline[lang]}</p>
+          </div>
+
+          {project.note && (
+            <div class="drawer-note">
+              <span class="drawer-note-dot" aria-hidden="true" />
+              <span>{project.note[lang]}</span>
+            </div>
+          )}
+
+          <div class="drawer-facts">
+            <div class="drawer-fact">
+              <span class="drawer-label">{t.role}</span>
+              <span class="drawer-fact-val">{project.role[lang]}</span>
+            </div>
+            <div class="drawer-fact">
+              <span class="drawer-label">{t.outcome}</span>
+              <span class="drawer-fact-val drawer-fact-val--mono">{project.outcome[lang]}</span>
+            </div>
+          </div>
+
+          <div class="drawer-section">
+            <h3 class="drawer-label">{t.context}</h3>
+            <p class="drawer-summary">{project.summary[lang]}</p>
+          </div>
+
+          {project.highlights.length > 0 && (
+            <div class="drawer-section">
+              <h3 class="drawer-label">{t.highlights}</h3>
+              <ul class="drawer-highlights">
+                {project.highlights.map((item) => (
+                  <li>{item[lang]}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div class="drawer-section">
+            <h3 class="drawer-label">{t.stack}</h3>
+            <div class="drawer-stack">
+              {project.stack.map((tech) => (
+                <span class="drawer-tech-pill">{tech}</span>
+              ))}
+            </div>
+          </div>
+
+          {project.links && project.links.length > 0 && (
+            <div class="drawer-actions">
+              {project.links.map((link) => {
+                const ext = isExternal(link.href);
+                return (
+                  <a
+                    href={link.href}
+                    class:list={['drawer-action', { 'drawer-action--primary': link.primary }]}
+                    {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    {link.label[lang]} {ext ? '↗' : '→'}
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </template>
+      );
+    })
+  }
+
+  {/* Native top-layer modal drawer with declarative closedby="any" + Safari fallback */}
+  <dialog id="project-drawer" class="bento-drawer" {...({ closedby: 'any' } as Record<string, string>)} aria-labelledby="drawer-title">
+    <div class="drawer-shell">
+      <div class="drawer-topbar">
+        <div class="drawer-kicker" id="drawer-kicker">
+          <span class="drawer-kicker-dot" id="drawer-kicker-dot" aria-hidden="true" />
+          <span id="drawer-kicker-text" />
+        </div>
+        <button type="button" id="drawer-close" class="drawer-close" aria-label={t.closeDrawer}>
+          ✕
+        </button>
+      </div>
+      <div class="drawer-body" id="drawer-body" />
+    </div>
+  </dialog>
+</div>
+
+<script>
+  const portfolio = document.querySelector<HTMLElement>('[data-bento-portfolio]');
+  const drawer = document.getElementById('project-drawer') as HTMLDialogElement | null;
+  const drawerBody = document.getElementById('drawer-body');
+  const drawerKickerText = document.getElementById('drawer-kicker-text');
+  const drawerKickerDot = document.getElementById('drawer-kicker-dot');
+  const drawerCloseBtn = document.getElementById('drawer-close');
+
+  if (portfolio && drawer && drawerBody && drawerKickerText && drawerKickerDot && drawerCloseBtn) {
+    // ---- Top-layer exit transition support check (Modern Web Guidance) ----
+    let supportsDisplayTransition: boolean | undefined;
+    const canTransitionDisplay = (): boolean => {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) return false;
+      const probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = 'none';
+      supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+      probe.remove();
+      return supportsDisplayTransition;
+    };
+
+    const supportsTopLayerExit = () => Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+
+    const closeDrawer = async () => {
+      if (!drawer.open) return;
+      // pause any playing video inside the drawer before exiting
+      drawerBody.querySelectorAll<HTMLVideoElement>('video').forEach((v) => v.pause());
+      if (!supportsTopLayerExit()) {
+        drawer.setAttribute('data-closing', '');
+        const animations = drawer.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 350)),
+          ]);
+        }
+        if (!drawer.hasAttribute('data-closing')) return;
+        drawer.removeAttribute('data-closing');
+      }
+      drawer.close();
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    };
+
+    const bindGallery = () => {
+      const gallery = drawerBody.querySelector<HTMLElement>('[data-gallery]');
+      if (!gallery) return;
+      const tabs = gallery.querySelectorAll<HTMLButtonElement>('[data-slide-tab]');
+      const panels = gallery.querySelectorAll<HTMLElement>('[data-slide-panel]');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.slideTab;
+          tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+          panels.forEach((panel) => {
+            const show = panel.dataset.slidePanel === target;
+            panel.hidden = !show;
+            if (!show) panel.querySelectorAll<HTMLVideoElement>('video').forEach((v) => v.pause());
+          });
+        });
+      });
+    };
+
+    const openDrawer = (id: string, updateHash = true) => {
+      const tpl = portfolio.querySelector<HTMLTemplateElement>(`template[data-drawer-template="${CSS.escape(id)}"]`);
+      if (!tpl) return;
+      drawerKickerText.textContent = tpl.dataset.kicker ?? '';
+      drawerKickerDot.style.background = tpl.dataset.accent ?? 'var(--gf-red)';
+      drawerBody.replaceChildren(tpl.content.cloneNode(true));
+      bindGallery();
+      drawer.removeAttribute('data-closing');
+      drawer.showModal();
+      drawerBody.scrollTop = 0;
+      if (updateHash) history.replaceState(null, '', `#${encodeURIComponent(id)}`);
+    };
+
+    // Native button triggers inside headings (stretched across card via ::after; external ↗ link sits above via z-index)
+    portfolio.querySelectorAll<HTMLButtonElement>('button[data-open-project]').forEach((trigger) => {
+      const id = trigger.dataset.openProject;
+      if (!id) return;
+      trigger.addEventListener('click', () => openDrawer(id));
+    });
+
+    drawerCloseBtn.addEventListener('click', () => closeDrawer());
+    drawer.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeDrawer();
+    });
+
+    // Mandatory fallback for browsers without native <dialog closedby="any">
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      drawer.addEventListener('click', (event) => {
+        if (event.target !== drawer) return;
+        const rect = drawer.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) closeDrawer();
+      });
+    }
+
+    // Optional hover loop video attachment for tiles with `media.video`
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (canHover && !reduceMotion.matches) {
+      portfolio.querySelectorAll<HTMLElement>('.bento-hover-video').forEach((wrap) => {
+        const tile = wrap.closest('.bento-tile');
+        const video = wrap.querySelector<HTMLVideoElement>('video');
+        if (!tile || !video || !video.dataset.src) return;
+        tile.addEventListener('mouseenter', () => {
+          video.src = video.dataset.src ?? '';
+          video.play().catch(() => {});
+          wrap.classList.add('is-playing');
+        });
+        tile.addEventListener('mouseleave', () => {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          wrap.classList.remove('is-playing');
+        });
+      });
+    }
+
+    // Deep-link support: /projects/#annhub opens the corresponding drawer automatically
+    if (location.hash.length > 1) {
+      const initialId = decodeURIComponent(location.hash.slice(1));
+      openDrawer(initialId, false);
+    }
+  }
+</script>

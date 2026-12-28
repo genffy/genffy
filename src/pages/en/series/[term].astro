@@ -1,0 +1,16 @@
+---
+import TaxonomyPage from '../../../components/TaxonomyPages.astro';
+import { SITE } from '../../../config/site';
+import { paginate } from '../../../lib/content';
+import { termPaths, textsFor } from '../../../lib/routes';
+import type { Term } from '../../../lib/taxonomy';
+
+export const getStaticPaths = () => termPaths('en', 'series');
+interface Props {
+  term: Term;
+}
+const { term } = Astro.props;
+// this URL is page 1 of the term; /page/N/ lives next door
+const { items, total } = paginate(term.posts, 1, SITE.postsPerPage);
+---
+<TaxonomyPage lang="en" taxonomy="series" terms={[term]} posts={await textsFor(items)} page={1} total={total} />

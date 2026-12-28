@@ -1,0 +1,16 @@
+---
+// Custom 404 (wrangler.json: not_found_handling "404-page" serves dist/404.html for every unknown path).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LANGS, type Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const site = LANGS[lang];
+---
+
+<BaseLayout lang={lang} title={`${site.ui.notFoundTitle} | ${site.title}`} description={site.description} path={lang === 'zh' ? '/404.html' : '/en/404.html'}>
+  <div class="not-found">404</div>
+</BaseLayout>

@@ -1,0 +1,79 @@
+---
+// A standalone content page (about, snippets): breadcrumb, title, optional meta and TOC, body, share buttons.
+import { render } from 'astro:content';
+import { LANGS, SITE, type Lang } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ShareButtons from './ShareButtons.astro';
+import Toc from './Toc.astro';
+import { buildToc, getPostText, type Page, type PostText } from '../lib/content';
+
+interface Props {
+  page: Page;
+  lang: Lang;
+  /** Public path of this page. */
+  path: string;
+  /** Same page in the other language, if it exists. */
+  other?: { lang: Lang; path: string };
+}
+
+const { page, lang, path, other } = Astro.props;
+const site = LANGS[lang];
+const { Content, headings } = await render(page);
+const text: PostText = await getPostText(page);
+const editUrl = `${SITE.editPost.url}/src/content/pages/${lang}/${page.id}.md`;
+const toc = buildToc(headings);
+const description = page.data.description || text.summary;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${page.data.title} | ${site.title}`}
+  description={description}
+  path={path}
+  alternates={other ? { [other.lang]: other.path } : {}}
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ '@type': 'ListItem', position: 1, name: site.ui.home, item: new URL(lang === 'zh' ? '/' : '/en/', SITE.url + '/').href }, { '@type': 'ListItem', position: 2, name: page.data.title, item: new URL(path, SITE.url + '/').href }],
+    },
+  ]}
+>
+  <article class="post-single">
+    <header class="post-header">
+      <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+        <a href={lang === 'zh' ? '/' : '/en/'}>{site.ui.home}</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+      </nav>
+      <h1 class="post-title entry-hint-parent">{page.data.title}</h1>
+      {page.data.description && <div class="post-description">{page.data.description}</div>}
+      {!page.data.hideMeta && (
+        <div class="post-meta">
+          {page.data.date && <span title={page.data.date.toISOString()}>{site.ui.formatDate(page.data.date)}</span>}
+          {page.data.date && <>&nbsp;·&nbsp;</>}
+          <span>{site.ui.readTime(text.minutes)}</span>&nbsp;·&nbsp;
+          <span>{SITE.author}</span>
+          {other && (
+            <>
+              &nbsp;|&nbsp;<span>{site.ui.languageLabel}</span>
+              <ul class="i18n_list">
+                <li><a href={other.path} hreflang={other.lang} rel="alternate">{LANGS[other.lang].languageName}</a></li>
+              </ul>
+            </>
+          )}
+          &nbsp;|&nbsp;<a href={editUrl} rel="noopener noreferrer" target="_blank">{site.ui.editPost}</a>
+        </div>
+      )}
+    </header>
+
+    {page.data.ShowToc && <Toc items={toc} title={site.ui.toc} open={page.data.TocOpen} />}
+
+    <div class="post-content md-content">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      <ShareButtons title={page.data.title} path={path} label={site.ui.shareLabel(page.data.title)} />
+    </footer>
+  </article>
+</BaseLayout>

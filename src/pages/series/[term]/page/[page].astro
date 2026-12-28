@@ -1,0 +1,15 @@
+---
+import TaxonomyPage from '../../../../components/TaxonomyPages.astro';
+import { termPagePaths, textsFor } from '../../../../lib/routes';
+import type { Term } from '../../../../lib/taxonomy';
+
+export const getStaticPaths = () => termPagePaths('zh', 'series');
+interface Props {
+  term: Term;
+  page: number;
+  total: number;
+  items: Term['posts'];
+}
+const { term, page, total, items } = Astro.props;
+---
+<TaxonomyPage lang="zh" taxonomy="series" terms={[term]} posts={await textsFor(items)} page={page} total={total} />

@@ -1,0 +1,6 @@
+# Files that must never be uploaded as site assets (gitignore syntax, read by wrangler from dist/).
+# Astro copies everything under public/ into dist/, Finder droppings included.
+.DS_Store
+.gitkeep
+# contributor notes, not site content
+media/README.md

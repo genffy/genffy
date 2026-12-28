@@ -1,0 +1,45 @@
+---
+// The page shell around a post: metadata, hreflang (only when the other language has the same slug),
+// and the header's language-switch target (the counterpart post, or the other language's post list).
+import { getPostText, getPublishedPosts, neighbours, type Post } from '../lib/content';
+import { postJsonLd } from '../lib/routes';
+import { LANGS, type Lang } from '../config/site';
+import BaseLayout from './BaseLayout.astro';
+import PostLayout from './PostLayout.astro';
+
+interface Props {
+  post: Post;
+  lang: Lang;
+  /** Same-slug posts in the other language. */
+  translations: Post[];
+}
+
+const { post, lang, translations } = Astro.props;
+const site = LANGS[lang];
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+const siblings = await getPublishedPosts(lang);
+const text = await getPostText(post);
+const { prev, next } = neighbours(siblings, post);
+const href = `${site.prefix}/posts/${post.id}/`;
+const counterpart = translations[0];
+const otherPath = counterpart ? `${LANGS[other].prefix}/posts/${counterpart.id}/` : undefined;
+const description = post.data.description || text.summary;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${post.data.title} | ${site.title}`}
+  description={description}
+  keywords={post.data.tags}
+  path={href}
+  ogType="article"
+  image={post.data.cover?.image}
+  imageAlt={post.data.cover?.alt}
+  publishedTime={post.data.date}
+  modifiedTime={post.data.lastmod ?? post.data.date}
+  alternates={otherPath ? { [other]: otherPath } : {}}
+  langSwitchHref={{ [other]: otherPath ?? `${LANGS[other].prefix}/posts/` }}
+  jsonLd={postJsonLd(lang, post, text, href, site.ui.posts)}
+>
+  <PostLayout post={post} lang={lang} text={text} prev={prev} next={next} translations={translations.map((translation) => ({ lang: other, post: translation }))} />
+</BaseLayout>

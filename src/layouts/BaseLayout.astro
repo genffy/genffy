@@ -1,0 +1,294 @@
+---
+// Every page shell: <head> metadata, header, footer and the site-wide behaviours (theme without
+// flash, back-to-top, smooth anchors, copy buttons on code blocks, mermaid on demand, giscus theme sync).
+import '../styles/global.css';
+import type { Lang } from '../config/site';
+import { LANGS, SITE, absUrl } from '../config/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Site-relative canonical path, e.g. `/posts/foo/`. */
+  path: string;
+  ogType?: 'website' | 'article';
+  /** Site-relative image path used for og:image / twitter:image. */
+  image?: string;
+  imageAlt?: string;
+  keywords?: string[];
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  bodyClass?: string;
+  /** hreflang alternates as site-relative paths. */
+  alternates?: Partial<Record<Lang, string>>;
+  /** Additional JSON-LD objects for this page. */
+  jsonLd?: Record<string, unknown>[];
+  /** Where the header's language switch goes when it is not the same path in the other language. */
+  langSwitchHref?: Partial<Record<Lang, string>>;
+}
+
+const {
+  lang,
+  title,
+  description,
+  path,
+  ogType = 'website',
+  image = SITE.ogImage,
+  imageAlt,
+  keywords,
+  publishedTime,
+  modifiedTime,
+  bodyClass,
+  alternates,
+  jsonLd = [],
+  langSwitchHref,
+} = Astro.props;
+
+const site = LANGS[lang];
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+const canonical = absUrl(path);
+const imageUrl = absUrl(image);
+const alternateLinks: Partial<Record<Lang, string>> = { [lang]: path, ...(alternates ?? {}) };
+const iso = (date?: Date) => (date ? date.toISOString() : undefined);
+const published = iso(publishedTime);
+const modified = iso(modifiedTime);
+
+const organizationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: LANGS.zh.title,
+  url: SITE.url + '/',
+  description: LANGS.zh.description,
+  logo: absUrl(SITE.favicons.ico),
+  sameAs: ['https://github.com/genffy', 'https://x.com/genffy', 'https://xhslink.cn/o/8gsjxZ2Ewbd', 'index.xml'],
+};
+
+const langSwitchTargets: Record<Lang, string> = {
+  [lang]: path,
+  [other]: langSwitchHref?.[other] ?? (other === 'en' ? `/en${path === '/' ? '/' : path}` : path.replace(/^\/en(?=\/)/, '')),
+};
+---
+
+<!doctype html>
+<html lang={site.htmlLang} dir="auto" data-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no" />
+    <meta name="robots" content="index, follow" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={absUrl(SITE.favicons.ico)} />
+    <link rel="icon" type="image/png" sizes="16x16" href={absUrl(SITE.favicons.png16)} />
+    <link rel="icon" type="image/png" sizes="32x32" href={absUrl(SITE.favicons.png32)} />
+    <link rel="apple-touch-icon" href={absUrl(SITE.favicons.appleTouch)} />
+    <link rel="icon" type="image/png" sizes="192x192" href={absUrl(SITE.favicons.icon192)} />
+    <meta name="theme-color" content={SITE.themeColor.light} />
+    <meta name="msapplication-TileColor" content={SITE.msTileColor} />
+    <link rel="alternate" type="application/rss+xml" href={absUrl(lang === 'zh' ? '/index.xml' : '/en/index.xml')} title="rss" />
+    <link rel="alternate" type="application/json" href={absUrl(lang === 'zh' ? '/index.json' : '/en/index.json')} title="json" />
+    {Object.entries(alternateLinks).map(([code, href]) => <link rel="alternate" hreflang={code} href={absUrl(href ?? '/')} />)}
+    <noscript>
+      <style>
+        #theme-toggle,
+        .top-link {
+          display: none;
+        }
+      </style>
+    </noscript>
+    <script is:inline>
+      // Theme before first paint (same storage key as the previous site, so visitors keep their choice).
+      localStorage.getItem('pref-theme') === 'dark'
+        ? (document.querySelector('html').dataset.theme = 'dark')
+        : localStorage.getItem('pref-theme') === 'light'
+          ? (document.querySelector('html').dataset.theme = 'light')
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? (document.querySelector('html').dataset.theme = 'dark')
+            : (document.querySelector('html').dataset.theme = 'light');
+    </script>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={SITE.themeColor.light} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={SITE.themeColor.dark} />
+
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={site.ogLocale} />
+    <meta property="og:type" content={ogType} />
+    {published && <meta property="article:published_time" content={published} />}
+    {modified && <meta property="article:modified_time" content={modified} />}
+    {keywords?.map((keyword) => <meta property="article:tag" content={keyword} />)}
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={imageUrl} />
+    {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:site" content={`@${SITE.twitterHandle}`} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(organizationLd)} />
+    {jsonLd.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
+
+    <slot name="head" />
+  </head>
+  <body class={bodyClass} id="top">
+    <a class="visually-hidden" href="#main">{site.ui.skipToContent}</a>
+    <Header lang={lang} currentPath={path} langSwitchTargets={langSwitchTargets} />
+    <main class="main" id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <a href="#top" id="top-link" class="top-link hidden" aria-label={site.ui.goToTop} title={site.ui.goToTop} accesskey="g">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 11 12 6 7 11" /><polyline points="17 18 12 13 7 18" /></svg>
+    </a>
+
+    <script>
+      // ---- theme toggle (notifies giscus and anything else listening) ----
+      const root = document.documentElement;
+      const applyTheme = (theme: 'light' | 'dark', persist: boolean) => {
+        root.dataset.theme = theme;
+        if (persist) localStorage.setItem('pref-theme', theme);
+        window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme } }));
+      };
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+      });
+      // follow OS changes while the visitor has not chosen explicitly
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+        if (!localStorage.getItem('pref-theme')) applyTheme(event.matches ? 'dark' : 'light', false);
+      });
+      applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+
+      // ---- giscus follows the site theme ----
+      const setGiscusTheme = (theme: string) => {
+        document.querySelectorAll<HTMLIFrameElement>('iframe.giscus-frame').forEach((iframe) => {
+          iframe.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+        });
+      };
+      window.addEventListener('theme-change', (event) => setGiscusTheme((event as CustomEvent).detail.theme));
+      const watchGiscus = () => {
+        new MutationObserver(() => {
+          document.querySelectorAll<HTMLIFrameElement>('iframe.giscus-frame').forEach((iframe) => {
+            if (iframe.dataset.themeBound) return;
+            iframe.dataset.themeBound = '1';
+            iframe.addEventListener('load', () => setGiscusTheme(root.dataset.theme ?? 'light'));
+          });
+        }).observe(document.body, { childList: true, subtree: true });
+      };
+      watchGiscus();
+
+      // ---- back to top ----
+      const topLink = document.getElementById('top-link');
+      let ticking = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            const beyond = document.body.scrollTop > window.innerHeight || document.documentElement.scrollTop > window.innerHeight;
+            topLink?.classList.toggle('hidden', !beyond);
+            ticking = false;
+          });
+        },
+        { passive: true },
+      );
+
+      // ---- heading anchors: the "#" link that appears on heading hover (added here rather than in the
+      // Markdown pipeline so the headings' text used by the TOC stays clean) ----
+      document.querySelectorAll<HTMLElement>('.md-content :is(h1,h2,h3,h4,h5,h6)[id]').forEach((heading) => {
+        const anchor = document.createElement('a');
+        anchor.hidden = true;
+        anchor.className = 'anchor';
+        anchor.setAttribute('aria-hidden', 'true');
+        anchor.href = `#${heading.id}`;
+        anchor.textContent = '#';
+        heading.appendChild(anchor);
+      });
+
+      // ---- in-page anchors: smooth scroll, focus the target, keep the hash in history ----
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+          const id = link.getAttribute('href')!.slice(1);
+          const target = document.getElementById(decodeURIComponent(id));
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+          if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+          if (id === 'top') history.replaceState(null, '', ' ');
+          else history.pushState(null, '', `#${id}`);
+        });
+      });
+
+      // ---- remember the menu's horizontal scroll ----
+      const menu = document.getElementById('menu');
+      if (menu) {
+        const saved = localStorage.getItem('menu-scroll-position');
+        if (saved) menu.scrollLeft = parseInt(saved, 10);
+        let timer: ReturnType<typeof setTimeout>;
+        menu.addEventListener(
+          'scroll',
+          () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => localStorage.setItem('menu-scroll-position', String(menu.scrollLeft)), 150);
+          },
+          { passive: true },
+        );
+      }
+
+      // ---- copy buttons on code blocks (not on diagrams) ----
+      document.querySelectorAll<HTMLElement>('.post-content pre:not([data-language="mermaid"])').forEach((pre) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'copy-code';
+        button.textContent = 'copy';
+        button.setAttribute('aria-label', 'Copy code');
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+            button.textContent = 'copied!';
+            button.classList.add('is-copied');
+            setTimeout(() => {
+              button.textContent = 'copy';
+              button.classList.remove('is-copied');
+            }, 1500);
+          } catch {
+            button.textContent = 'press ⌘C';
+          }
+        });
+        pre.appendChild(button);
+      });
+
+      // ---- mermaid: only fetched from the CDN on pages that actually contain a diagram ----
+      // Accepts both the previous markup (<code class="language-mermaid">) and Shiki's (<pre data-language="mermaid">).
+      const diagrams = document.querySelectorAll('.language-mermaid, pre[data-language="mermaid"]');
+      if (diagrams.length) {
+        try {
+          const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs');
+          const renderDiagrams = async (theme: 'dark' | 'default') => {
+            mermaid.initialize({ startOnLoad: false, theme });
+            // keep the source so the diagram can be redrawn after a theme switch
+            diagrams.forEach((el) => {
+              const source = el.dataset.src ?? el.textContent ?? '';
+              el.dataset.src = source;
+              el.removeAttribute('data-processed');
+              el.textContent = source;
+            });
+            await mermaid.run({ querySelector: '.language-mermaid, pre[data-language="mermaid"]' });
+          };
+          await renderDiagrams(root.dataset.theme === 'dark' ? 'dark' : 'default');
+          window.addEventListener('theme-change', (event) => renderDiagrams((event as CustomEvent).detail.theme === 'dark' ? 'dark' : 'default'));
+        } catch {
+          console.error('load mermaid error');
+        }
+      }
+    </script>
+  </body>
+</html>

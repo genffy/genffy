@@ -1,0 +1,105 @@
+---
+// A single post: breadcrumbs, title, meta (date · reading time · author · translations · edit link),
+// cover, table of contents, the body, then tags, prev/next, share buttons and comments.
+import { render } from 'astro:content';
+import { LANGS, SITE, type Lang } from '../config/site';
+import Giscus from '../components/Giscus.astro';
+import ShareButtons from '../components/ShareButtons.astro';
+import Toc from '../components/Toc.astro';
+import { buildToc, postPath, type Post, type PostText } from '../lib/content';
+import { displayTerm, slugify, termPath } from '../lib/taxonomy';
+
+export interface Props {
+  post: Post;
+  lang: Lang;
+  text: PostText;
+  prev?: Post;
+  next?: Post;
+  /** Same-slug posts in the other language. */
+  translations: { lang: Lang; post: Post }[];
+}
+
+const { post, lang, text, prev, next, translations } = Astro.props;
+const site = LANGS[lang];
+const { Content, headings } = await render(post);
+const href = postPath(lang, post);
+const cover = post.data.cover;
+const editUrl = `${SITE.editPost.url}/src/content/posts/${lang}/${post.id}.md`;
+const toc = buildToc(headings);
+---
+
+<article class="post-single">
+  <header class="post-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+      <a href={lang === 'zh' ? '/' : '/en/'}>{site.ui.home}</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+      <a href={lang === 'zh' ? '/posts/' : '/en/posts/'}>{site.ui.posts}</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+    </nav>
+    <h1 class="post-title entry-hint-parent">{post.data.title}</h1>
+    {post.data.description && <div class="post-description">{post.data.description}</div>}
+    <div class="post-meta">
+      <span title={post.data.date.toISOString()}>{site.ui.formatDate(post.data.date)}</span>&nbsp;·&nbsp;
+      <span>{site.ui.readTime(text.minutes)}</span>&nbsp;·&nbsp;
+      <span>{post.data.author}</span>
+      {
+        translations.length > 0 && (
+          <>
+            &nbsp;|&nbsp;<span>{site.ui.languageLabel}</span>
+            <ul class="i18n_list">
+              {translations.map(({ lang: other, post: translation }) => (
+                <li>
+                  <a href={postPath(other, translation)} hreflang={other} rel="alternate">
+                    {LANGS[other].languageName}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      &nbsp;|&nbsp;<a href={editUrl} rel="noopener noreferrer" target="_blank">{site.ui.editPost}</a>
+    </div>
+  </header>
+
+  {cover && <figure class="entry-cover"><img loading="eager" src={cover.image} alt={cover.alt ?? ''} /></figure>}
+
+  {post.data.ShowToc && <Toc items={toc} title={site.ui.toc} open={post.data.TocOpen} />}
+
+  <div class="post-content md-content">
+    <Content />
+  </div>
+
+  <footer class="post-footer">
+    {
+      post.data.tags.length > 0 && (
+        <ul class="post-tags">
+          {post.data.tags.map((tag) => (
+            <li>
+              <a href={termPath(lang, 'tags', { slug: slugify(tag) })}>{displayTerm(tag.trim())}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {(prev || next) && (
+      <nav class="paginav">
+        {prev && (
+          <a class="prev" href={postPath(lang, prev)} rel="prev">
+            <span class="title">{site.ui.prevPost}</span>
+            <span>{prev.data.title}</span>
+          </a>
+        )}
+        {next && (
+          <a class="next" href={postPath(lang, next)} rel="next">
+            <span class="title">{site.ui.nextPost}</span>
+            <span>{next.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+    <ShareButtons title={post.data.title} path={href} tags={post.data.tags} label={site.ui.shareLabel(post.data.title)} />
+  </footer>
+
+  <Giscus />
+</article>

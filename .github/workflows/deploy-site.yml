@@ -23,17 +23,10 @@ jobs:
     timeout-minutes: 10
     environment: site-production
     steps:
-      - name: Check out (with theme submodule)
+      - name: Check out
         uses: actions/checkout@v5
         with:
           persist-credentials: false
-          submodules: recursive
-
-      - name: Set up Hugo
-        uses: peaceiris/actions-hugo@v3
-        with:
-          hugo-version: '0.163.3'
-          extended: true
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -42,14 +35,20 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build site
-        run: hugo --minify
+        run: pnpm build
+
+      - name: Check routes against the URL baseline
+        run: node scripts/check-routes.mjs dist docs/url-baseline.txt
+
+      - name: Check media budget
+        run: node scripts/check-media.mjs
 
       - name: Deploy to Cloudflare Workers
         env:
@@ -60,14 +59,18 @@ jobs:
       - name: Smoke check production
         run: |
           set -euo pipefail
-          for p in "/" "/sitemap.xml" "/zh/" "/posts/"; do
+          for p in "/" "/sitemap.xml" "/zh/" "/posts/" "/projects/" "/en/projects/"; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://genffy.com$p")
             echo "$p -> $code"
             [ "$code" = "200" ] || { echo "FAIL: $p"; exit 1; }
           done
+          # 随机不存在路径必须是 404，而不是 200 的软 404
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://genffy.com/non-existent-page")
+          echo "/non-existent-page -> $code"
+          [ "$code" = "404" ] || { echo "FAIL: /non-existent-page should be 404"; exit 1; }
 
       - name: Check security.txt and security headers
-        # static/_headers 与 layouts/home.securitytxt.txt 的线上回归检查;
+        # public/_headers 与 src/pages/.well-known/security.txt.ts 的线上回归检查;
         # 新版本全球生效有秒级延迟,所以整体重试几次
         run: |
           set -euo pipefail
@@ -79,6 +82,11 @@ jobs:
             headers=$(curl -s -o /dev/null -D - --max-time 30 "https://genffy.com/" || true)
             for h in strict-transport-security x-content-type-options content-security-policy; do
               grep -qi "^$h:" <<<"$headers" || { echo "missing response header: $h"; ok=false; }
+            done
+            # 404 也必须带安全响应头(Workers Static Assets 对 not_found_handling 同样应用 _headers)
+            nf_headers=$(curl -s -o /dev/null -D - --max-time 30 "https://genffy.com/non-existent-page" || true)
+            for h in strict-transport-security content-security-policy; do
+              grep -qi "^$h:" <<<"$nf_headers" || { echo "404 response missing header: $h"; ok=false; }
             done
             if $ok; then echo "security.txt + security headers OK"; exit 0; fi
           done
