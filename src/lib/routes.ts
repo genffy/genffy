@@ -1,6 +1,5 @@
 // getStaticPaths builders shared by the zh and en route files, so both languages stay in lockstep.
-import type { Lang } from '../config/site';
-import { SITE } from '../config/site';
+import { LANGS, SITE, type Lang } from '../config/site';
 import { getPostText, getPublishedPosts, paginate, type Post, type PostText } from './content';
 import { collectTerms, type Taxonomy } from './taxonomy';
 
@@ -75,13 +74,13 @@ export function postJsonLd(lang: Lang, post: Post, text: PostText, href: string,
       keywords: post.data.tags,
       articleBody: text.text,
       wordCount: text.words,
-      inLanguage: lang,
+      inLanguage: LANGS[lang].htmlLang,
       image,
       datePublished: toIso(post.data.date),
       dateModified: toIso(post.data.lastmod ?? post.data.date),
-      author: { '@type': 'Person', name: post.data.author },
+      author: { '@type': 'Person', '@id': `${SITE.url}/#person`, name: post.data.author, url: `${SITE.url}/` },
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-      publisher: { '@type': 'Organization', name: '进击的页面仔', logo: { '@type': 'ImageObject', url: new URL(SITE.favicons.ico, SITE.url + '/').href } },
+      publisher: { '@id': `${SITE.url}/#person` },
     },
   ];
 }

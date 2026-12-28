@@ -1,6 +1,6 @@
 // Search index for the same-origin search page: only published posts, never drafts or utility pages.
 // `content` is capped at 2000 characters so the index does not duplicate the whole site as plain text.
-import { absUrl } from '../../config/site';
+import { LANGS, absUrl } from '../../config/site';
 import { getPostText, getPublishedPosts, postPath } from '../../lib/content';
 
 export async function GET() {
@@ -11,6 +11,7 @@ export async function GET() {
       return {
         title: post.data.title,
         permalink: absUrl(postPath('en', post)),
+        date: LANGS.en.ui.formatDate(post.data.date),
         summary: post.data.description || text.summary,
         content: Array.from(text.text).slice(0, 2000).join(''),
       };

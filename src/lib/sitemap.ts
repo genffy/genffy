@@ -1,6 +1,6 @@
 // The URL set behind /sitemap.xml: every canonical page of both languages (feeds, JSON, the /zh/ alias
 // and 404s are deliberately absent). Pagination beyond page 1 is included only when it exists.
-import { SITE, type Lang } from '../config/site';
+import { SITE, absUrl, type Lang } from '../config/site';
 import { getPublishedPosts, paginationLinks, postPath, type Post } from './content';
 import { TAXONOMIES, collectTerms, taxonomyBase, termPath } from './taxonomy';
 
@@ -47,7 +47,7 @@ export async function sitemapEntries(lang: Lang): Promise<SitemapEntry[]> {
 export function renderSitemap(entries: SitemapEntry[]): string {
   const urls = entries
     .map(({ path, lastmod }) => {
-      const loc = new URL(encodeURI(path), SITE.url + '/').href;
+      const loc = absUrl(path);
       return `  <url><loc>${loc}</loc>${lastmod ? `<lastmod>${lastmod.toISOString()}</lastmod>` : ''}</url>`;
     })
     .join('\n');

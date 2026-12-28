@@ -33,7 +33,7 @@ const isActive = (url: string) => url.startsWith('/') && currentPath === url;
         <span class="nav-sep">|</span>
         <ul class="lang-menu">
           <li>
-            <a href={langSwitchTargets[other]} title={otherSite.languageName} aria-label={otherSite.languageName} hreflang={otherSite.htmlLang}>{otherSite.languageName}</a>
+            <a href={langSwitchTargets[other]} title={otherSite.languageName} aria-label={otherSite.languageName} hreflang={otherSite.code}>{otherSite.languageName}</a>
           </li>
         </ul>
       </div>

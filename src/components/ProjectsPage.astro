@@ -3,7 +3,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectsView from './projects/ProjectsView.astro';
 import '../styles/projects.css';
-import { LANGS, type Lang } from '../config/site';
+import { LANGS, SITE, absUrl, type Lang } from '../config/site';
+import { PROJECTS, resolveText } from '../data/projects';
 
 interface Props {
   lang: Lang;
@@ -13,16 +14,71 @@ const { lang } = Astro.props;
 const site = LANGS[lang];
 const other: Lang = lang === 'zh' ? 'en' : 'zh';
 const path = `${site.prefix}/projects/`;
+const pageUrl = absUrl(path);
+const description = lang === 'zh' ? 'genffy 的个人作品集：一些想法落地后的样子。' : "genffy's portfolio: ideas, shipped.";
+
+const projectsJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: site.ui.home, item: absUrl(lang === 'zh' ? '/' : '/en/') },
+      { '@type': 'ListItem', position: 2, name: site.ui.projects, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${site.ui.projects} | ${site.title}`,
+    description,
+    url: pageUrl,
+    inLanguage: site.htmlLang,
+    author: { '@id': `${SITE.url}/#person` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: PROJECTS.map((project, index) => {
+        const primaryLink = project.links?.find((link) => link.primary) ?? project.links?.[0];
+        const repoLink = project.links?.find((link) => /^https:\/\/github\.com\//i.test(link.href));
+        const isHardware = project.id === 'diy-oxygen-pump';
+        const itemType = isHardware
+          ? repoLink
+            ? ['CreativeWork', 'SoftwareSourceCode']
+            : 'CreativeWork'
+          : repoLink
+            ? ['SoftwareApplication', 'SoftwareSourceCode']
+            : 'SoftwareApplication';
+        const item: Record<string, unknown> = {
+          '@type': itemType,
+          name: resolveText(project.name, lang),
+          description: project.tagline[lang],
+          url: primaryLink?.href ?? `${pageUrl}#${project.id}`,
+          dateCreated: project.year,
+          keywords: project.stack,
+          author: { '@id': `${SITE.url}/#person` },
+        };
+        if (!isHardware) item.applicationCategory = project.format.en;
+        if (repoLink) item.codeRepository = repoLink.href;
+        if (project.media.type === 'image' || project.media.type === 'phone') {
+          item.image = absUrl(project.media.src);
+        }
+        return {
+          '@type': 'ListItem',
+          position: index + 1,
+          item,
+        };
+      }),
+    },
+  },
+];
 ---
 
 <BaseLayout
   lang={lang}
   title={`${site.ui.projects} | ${site.title}`}
-  description={lang === 'zh'
-    ? 'genffy 的个人作品集：一些想法落地后的样子。'
-    : "genffy's portfolio: ideas, shipped."}
+  description={description}
   path={path}
   alternates={{ [lang]: path, [other]: `${other === 'en' ? '/en' : ''}/projects/` }}
+  jsonLd={projectsJsonLd}
   bodyClass="projects-page"
 >
   <ProjectsView lang={lang} />

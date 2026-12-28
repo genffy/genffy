@@ -23,6 +23,8 @@ export interface Props {
   bodyClass?: string;
   /** hreflang alternates as site-relative paths. */
   alternates?: Partial<Record<Lang, string>>;
+  /** Robots directive for this page (default: `index, follow`). */
+  robots?: string;
   /** Additional JSON-LD objects for this page. */
   jsonLd?: Record<string, unknown>[];
   /** Where the header's language switch goes when it is not the same path in the other language. */
@@ -42,6 +44,7 @@ const {
   modifiedTime,
   bodyClass,
   alternates,
+  robots = 'index, follow',
   jsonLd = [],
   langSwitchHref,
 } = Astro.props;
@@ -50,19 +53,37 @@ const site = LANGS[lang];
 const other: Lang = lang === 'zh' ? 'en' : 'zh';
 const canonical = absUrl(path);
 const imageUrl = absUrl(image);
+const isNoindex = robots.toLowerCase().includes('noindex');
 const alternateLinks: Partial<Record<Lang, string>> = { [lang]: path, ...(alternates ?? {}) };
+const alternateEntries = Object.entries(alternateLinks) as [Lang, string][];
+const xDefaultHref = alternateEntries.length > 1 ? (alternateLinks.zh ?? alternateLinks.en) : undefined;
 const iso = (date?: Date) => (date ? date.toISOString() : undefined);
 const published = iso(publishedTime);
 const modified = iso(modifiedTime);
 
-const organizationLd = {
+const siteGraphLd = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: LANGS.zh.title,
-  url: SITE.url + '/',
-  description: LANGS.zh.description,
-  logo: absUrl(SITE.favicons.ico),
-  sameAs: ['https://github.com/genffy', 'https://x.com/genffy', 'https://xhslink.cn/o/8gsjxZ2Ewbd', 'index.xml'],
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${SITE.url}/#person`,
+      name: SITE.author,
+      alternateName: LANGS.zh.title,
+      url: `${SITE.url}/`,
+      image: absUrl(LANGS.zh.profile.imageUrl),
+      sameAs: ['https://github.com/genffy', 'https://x.com/genffy', 'https://xhslink.cn/o/8gsjxZ2Ewbd'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE.url}/#website`,
+      name: site.title,
+      alternateName: lang === 'zh' ? SITE.author : LANGS.zh.title,
+      url: absUrl(lang === 'zh' ? '/' : '/en/'),
+      description: site.description,
+      inLanguage: site.htmlLang,
+      publisher: { '@id': `${SITE.url}/#person` },
+    },
+  ],
 };
 
 const langSwitchTargets: Record<Lang, string> = {
@@ -76,13 +97,13 @@ const langSwitchTargets: Record<Lang, string> = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={robots} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     {keywords && keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     <meta name="description" content={description} />
     <meta name="author" content={SITE.author} />
-    <link rel="canonical" href={canonical} />
+    {!isNoindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" href={absUrl(SITE.favicons.ico)} />
     <link rel="icon" type="image/png" sizes="16x16" href={absUrl(SITE.favicons.png16)} />
     <link rel="icon" type="image/png" sizes="32x32" href={absUrl(SITE.favicons.png32)} />
@@ -92,7 +113,9 @@ const langSwitchTargets: Record<Lang, string> = {
     <meta name="msapplication-TileColor" content={SITE.msTileColor} />
     <link rel="alternate" type="application/rss+xml" href={absUrl(lang === 'zh' ? '/index.xml' : '/en/index.xml')} title="rss" />
     <link rel="alternate" type="application/json" href={absUrl(lang === 'zh' ? '/index.json' : '/en/index.json')} title="json" />
-    {Object.entries(alternateLinks).map(([code, href]) => <link rel="alternate" hreflang={code} href={absUrl(href ?? '/')} />)}
+    <link rel="alternate" type="text/plain" href={absUrl('/llms.txt')} title="llms.txt" />
+    {!isNoindex && alternateEntries.map(([code, href]) => <link rel="alternate" hreflang={code} href={absUrl(href)} />)}
+    {!isNoindex && xDefaultHref && <link rel="alternate" hreflang="x-default" href={absUrl(xDefaultHref)} />}
     <noscript>
       <style>
         #theme-toggle,
@@ -131,7 +154,7 @@ const langSwitchTargets: Record<Lang, string> = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:site" content={`@${SITE.twitterHandle}`} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(organizationLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(siteGraphLd)} />
     {jsonLd.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
 
     <slot name="head" />
