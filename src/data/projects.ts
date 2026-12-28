@@ -46,7 +46,7 @@ export interface BlueprintNode {
 export type ProjectMedia =
   | {
       type: 'image';
-      /** Path under `public/media/` (WebP/AVIF, 50–300 KB). */
+      /** Path under `public/media/` (WebP/AVIF/SVG, 50–300 KB). */
       src: string;
       /** Optional silent hover preview clip under `public/media/` (WebM/MP4, ≤ 1.5 MB). */
       video?: string;
@@ -106,7 +106,7 @@ export interface ProjectLayout {
 export interface Project {
   id: string;
   name: string | Localized;
-  /** Quiet format label shown on the card, e.g. 浏览器扩展 / 硬件 DIY / 工程实践. */
+  /** Quiet format label shown on the card, e.g. 浏览器扩展 / 硬件 DIY / 桌面应用. */
   format: Localized;
   /** Year or range string, e.g. '2026' or '2025 — 2026'. */
   year: string;
@@ -116,7 +116,7 @@ export interface Project {
   outcome: Localized;
   /** Your role in the project (shown in the detail drawer). */
   role: Localized;
-  /** Deeper background & context paragraph (shown in the detail drawer). */
+  /** Scenario & problem-solving summary (shown in the detail drawer). */
   summary: Localized;
   /** Up to 3 concrete highlights (shown in the detail drawer). */
   highlights: Localized[];
@@ -124,11 +124,11 @@ export interface Project {
   stack: string[];
   layout?: ProjectLayout;
   media: ProjectMedia;
-  /** Optional multi-media slides shown in the detail drawer (screenshots, clips, or video embeds). */
+  /** Optional multi-media slides shown in the detail drawer (screenshots, architecture diagrams, clips, or embeds). */
   gallery?: GalleryItem[];
   /** Optional subtle context note (e.g. for private repos or desensitized work systems). */
   note?: Localized;
-  /** External links or internal blog post links. Omit or leave empty for confidential work projects. */
+  /** External links or internal blog post links. Omit or leave empty for confidential / closed-source projects. */
   links?: ProjectLink[];
 }
 
@@ -150,21 +150,21 @@ export const PROJECTS: Project[] = [
     outcome: { zh: 'Local-first · Chrome 商店已上架', en: 'Local-first · Chrome Web Store' },
     role: { zh: '独立设计与开发', en: 'Solo Creator' },
     summary: {
-      zh: '工作与调研时读到的精华常常散落在几十个标签页里。AnnHub 让每条划线与区域截图天然携带原始页面锚点，用类型化属性取代死板文件夹；数据 100% 留在本机，可随时无损导出 Markdown。',
-      en: 'Keep what is worth keeping from the web in one local library. Select a passage, point at a whole section, or drag a screenshot — every entry stays anchored to its origin page, organized by typed properties and portable via Markdown export.',
+      zh: '调研与阅读时最有价值的段落常常散落在几十个标签页里。AnnHub 让每条划线与截图天然带着原始页面来源，用自定义属性代替死板文件夹，数据留在本机，随时导出 Markdown。',
+      en: 'Valuable passages easily get lost across dozens of tabs. AnnHub keeps every highlight and screenshot anchored to its original page, organized by typed properties and stored locally with clean Markdown export.',
     },
     highlights: [
       {
-        zh: '来源随行：每条剪藏与截图自动绑定原始页面上下文，一键跳回原文',
+        zh: '来源随行：每条剪藏与截图自动记录原始页面，一键跳回原文',
         en: 'Source travels with every clip and screenshot for instant back-navigation',
       },
       {
-        zh: '类型化属性排序：按自定义属性多维筛选与排序，不再被传统文件夹束缚',
+        zh: '按属性整理：支持自定义属性筛选与排序，不再被文件夹束缚',
         en: 'Typed properties instead of rigid folders for flexible filtering and sorting',
       },
       {
-        zh: '离线本地优先：零云端强制绑定，纯净 Markdown 导出无缝衔接笔记与 AI 工作流',
-        en: '100% local-first storage with clean Markdown export for PKM and AI workflows',
+        zh: '离线本地优先：不绑定云账号，Markdown 导出无缝衔接笔记与 AI',
+        en: 'Local-first storage with portable Markdown export for notes and AI tools',
       },
     ],
     stack: ['TypeScript', 'Chrome MV3', 'IndexedDB', 'Markdown'],
@@ -182,30 +182,30 @@ export const PROJECTS: Project[] = [
   {
     id: 'diy-oxygen-pump',
     name: { zh: 'Wi-Fi 智能静音充氧泵', en: 'Wi-Fi PWM Air Pump' },
-    format: { zh: '硬件 DIY · ESP8266', en: 'Hardware DIY · ESP8266' },
+    format: { zh: '硬件 DIY', en: 'Hardware DIY' },
     year: '2026',
     tagline: {
-      zh: 'ESP8266 + Kamoer 无刷气泵硬件改造：三根杜邦线、零 App，手机连 WiFi 网页即可 10%~100% 无级 PWM 调速与定时。',
-      en: 'ESP8266 driving a Kamoer brushless pump: three jumper wires, zero app, stepless 10–100% PWM speed and daily schedules from any phone browser.',
+      zh: '三根杜邦线改造微型无刷气泵：零 App，手机连 WiFi 网页即可 10%~100% 无级调速与夜间静音定时。',
+      en: 'Three-wire smart aquarium pump build: zero app, stepless 10–100% speed control and quiet schedules right from a phone browser.',
     },
-    outcome: { zh: '整套物料 < ¥100 · 断电记忆', en: 'BOM < ¥100 · EEPROM Memory' },
-    role: { zh: '硬件改制 & 嵌入式固件', en: 'Hardware & Firmware' },
+    outcome: { zh: '整套物料 < ¥100 · 断电记忆', en: 'BOM < ¥100 · Power-Loss Memory' },
+    role: { zh: '硬件改制 & 固件开发', en: 'Hardware & Firmware' },
     summary: {
-      zh: '用一个 Wemos D1 mini（ESP8266）驱动 Kamoer HDVP1-B6 工业级无刷气泵。手机直连设备 WiFi 热点打开网页即可无级调速、配置间歇循环与 NTP 校时的夜间静音时段，配置写入 EEPROM 断电不丢。',
-      en: 'Built around a Wemos D1 mini and a Kamoer HDVP1-B6 brushless pump. Hosts its own Wi-Fi hotspot and mobile web page for stepless PWM speed tuning, run/pause cycles, and NTP-synced daily quiet hours persisted in EEPROM.',
+      zh: '市售静音鱼缸泵价格高，也很少支持细腻的夜间降速与间歇循环。自己动手把微型无刷气泵做成手机直连网页控制的智能充氧泵，设置自动保存，断电重启也不丢。',
+      en: 'Quiet aquarium air pumps rarely offer fine speed tuning or night schedules. Built a low-cost smart controller you open straight in any phone browser, with settings saved across power cuts.',
     },
     highlights: [
       {
-        zh: '极简接线：三根杜邦线打通 25kHz PWM 调速闭环，整套物料不到 ¥100',
-        en: 'Minimal 3-wire build driving silent 25kHz PWM under ¥100 total BOM',
+        zh: '极简改制：三根杜邦线搞定接线，整套物料不到 ¥100',
+        en: 'Minimal 3-wire build under ¥100 total bill of materials',
       },
       {
-        zh: '零 App 控制：ESP8266 自带热点与移动端网页控制台（192.168.4.1）',
-        en: 'Zero-app control: mobile Web UI served directly from ESP8266 at 192.168.4.1',
+        zh: '零 App 操控：设备自带热点与手机网页控台，打开浏览器就能调',
+        en: 'Zero-app control via a built-in Wi-Fi hotspot and mobile web page',
       },
       {
-        zh: '断电记忆：所有调速曲线与双定时策略存入 EEPROM，重启自动恢复',
-        en: 'Settings persist in EEPROM and restore automatically after power cuts',
+        zh: '无级调速与双定时：支持间歇循环、每日静音时段与断电记忆',
+        en: 'Stepless 10–100% speed, interval cycles, daily schedules, and persistent memory',
       },
     ],
     stack: ['C++', 'ESP8266', 'PWM', 'Embedded Web'],
@@ -223,48 +223,46 @@ export const PROJECTS: Project[] = [
 
   // ---------- Row 2: narrow (5) + wide (7) ----------
   {
-    id: 'share2earn',
-    name: 'share.genffy.com',
-    format: { zh: '内容工程 · 私有管线', en: 'Content Engine · Private' },
+    id: 'runhub',
+    name: 'RunHub',
+    format: { zh: '跑者工作台 · 推进中', en: 'Runner Workbench · WIP' },
     year: '2026',
     tagline: {
-      zh: '《页面仔的具身智能周报》长期档案库与自动化研究内容工厂，每周五稳定交付。',
-      en: 'Long-running archive and multi-agent research factory powering the weekly Embodied-AI digest every Friday.',
+      zh: '多手表跑者的本地数据工作台：统一收纳散落轨迹，支持无损修复拼接、路网创意跑图与隐私脱敏海报分享。',
+      en: 'A local-first workbench for multi-watch runners: unifies scattered tracks, repairs or merges split runs cleanly, traces creative route art, and exports privacy-safe posters.',
     },
-    outcome: { zh: '多 Agent 核查 · 严格 $0 运行', en: 'Multi-Agent Audit · Strictly $0' },
-    role: { zh: '架构设计与主理人', en: 'Architect & Editor' },
+    outcome: { zh: '无损修复 · 创意跑图 · 隐私海报', en: 'Lossless Merge · Route Art · Posters' },
+    role: { zh: '独立设计与开发', en: 'Solo Creator' },
     note: {
-      zh: '生产管线与研究工作流为私有仓库，线上周报档案完全公开阅读。',
-      en: 'The production pipeline lives in a private repo; the published weekly archive is public.',
+      zh: '个人闭源项目，仍在持续推进中，暂未对外开放访问；界面截图使用内置示例轨迹。',
+      en: 'Closed-source personal project under active development; screenshot uses built-in preview tracks.',
     },
     summary: {
-      zh: '围绕“模型无关的任务契约 + 机械校验门禁”打造的行业周报生产系统：三路并发检索 arXiv 与一级信源，冻结评分后一次输出可全文检索的长期档案（含 llms.txt）与社媒卡片包。',
-      en: 'A model-agnostic research factory with parallel retrieval, primary-source verification, dead-link gates, and dual output: a searchable VitePress archive (with llms.txt) plus high-DPI social card packs.',
+      zh: '换手表或同时用多块运动手表时，跑步记录散落在不同厂商 App 里，轨迹漂移或中途分段后也很难无损拼回；想在城市真实道路上规划一幅创意跑图，或者发海报时顺手遮掉家附近的起终点，现成工具总要来回倒腾。RunHub 把本地归档、轨迹修复、路网画线与海报出图收进了一套离线工具里。',
+      en: 'Running logs scatter across vendor apps when switching watches, GPS spikes and split runs are hard to repair cleanly, and planning route art or hiding home start/finish points before sharing takes multiple apps. RunHub combines local archiving, lossless track editing, road-snapped route planning, and poster export in one offline tool.',
     },
     highlights: [
       {
-        zh: '任务契约与模型解耦：检索、交叉核查、评分冻结全过程留存可审计底稿',
-        en: 'Model-agnostic contract keeping auditable candidate and source-check trails',
+        zh: '多表记录统一收归本地，不再被单一厂商 App 锁定',
+        en: 'Brings tracks from different watches into one local archive without vendor lock-in',
       },
       {
-        zh: '内置死链与口径门禁校验，杜绝幻觉链接与统计误差上站',
-        en: 'Automated dead-link and metric normalization gates before every publish',
+        zh: '轨迹裁剪、漂移修复与跨天无缝拼接，完整保留原始运动指标',
+        en: 'Trims, cleans spikes, and stitches split runs without stripping original metrics',
       },
       {
-        zh: 'Cloudflare Workers Static Assets 静态直出，零运维严格 0 成本',
-        en: 'Served via Cloudflare Workers Static Assets at strictly $0/month',
+        zh: '叠图沿真实街道规划创意跑图，分享海报时自动遮蔽起终点隐私区',
+        en: 'Traces road-snapped route art over reference shapes and masks home privacy zones on export',
       },
     ],
-    stack: ['Multi-Agent', 'VitePress', 'Python', 'Cloudflare Workers'],
+    stack: ['Rust', 'Tauri', 'React', 'MapLibre'],
     layout: { span: 'narrow', surface: 'light', accent: 'yellow' },
     media: {
       type: 'image',
-      src: '/media/share2earn.webp',
-      alt: { zh: 'share.genffy.com 具身智能周报站点首页', en: 'share.genffy.com embodied-AI weekly archive' },
+      src: '/media/runhub.webp',
+      alt: { zh: 'RunHub 创意跑图与路网磁吸规划界面', en: 'RunHub route-art and road-snapped planning UI' },
     },
-    links: [
-      { label: { zh: '阅读在线周报', en: 'Read Digest' }, href: 'https://share.genffy.com/', primary: true },
-    ],
+    links: [],
   },
   {
     id: 'shiyi',
@@ -272,30 +270,30 @@ export const PROJECTS: Project[] = [
     format: { zh: '本地知识库', en: 'Local Knowledge Base' },
     year: '2026',
     tagline: {
-      zh: '自动汇总散落在 Claude Code、Codex、Gemini CLI 等工具里的 AI 对话，SQLite FTS5 全文检索，带一键隐私脱敏预览。',
-      en: 'Aggregates AI chats scattered across Claude Code, Codex, Gemini CLI & friends into a local SQLite FTS5 knowledge base with one-click privacy redaction.',
+      zh: '自动汇总散落在不同 AI 工具里的对话记录到本地，全文随时可搜、可导出 Markdown，带一键隐私脱敏预览。',
+      en: 'Collects AI chats scattered across different coding and web tools into one local searchable library, exportable as Markdown with one-click privacy redaction.',
     },
-    outcome: { zh: 'SQLite FTS5 · 隐私脱敏预览', en: 'SQLite FTS5 · Privacy Preview' },
+    outcome: { zh: '本地全文检索 · 一键隐私脱敏', en: 'Local Full-Text Search · Privacy Preview' },
     role: { zh: '独立作者', en: 'Solo Creator' },
     summary: {
-      zh: '本地 Claude Code / Codex / Gemini CLI / Antigravity / ZCode 会话自动同步，Web 端导出一条命令导入。所有记录落盘 ~/.shiyi/shiyi.db，支持全文检索、Markdown 导出及截图前一键隐私脱敏。',
-      en: 'Automatically syncs local sessions from Claude Code, Codex, Gemini CLI, Antigravity, and ZCode into ~/.shiyi/shiyi.db. Full-text searchable, Markdown-exportable, and equipped with a Privacy Preview toggle for clean screenshots.',
+      zh: '日常在多个 AI 编程和对话工具里讨论出的方案，常常随着窗口关闭就找不到了。拾遗自动把本机各工具的历史会话归拢到一处，全文可查、支持导出整理，截图分享前还能一键隐去敏感文字。',
+      en: 'Useful discussions across multiple AI coding and chat tools easily disappear once windows close. shiyi pulls local sessions into one searchable archive with Markdown export and a privacy preview toggle for safe screenshots.',
     },
     highlights: [
       {
-        zh: '无感自动同步：直接读取主流 AI 工具本地会话文件，无需手工导出',
-        en: 'Auto-syncs local session files across major CLI and desktop AI tools',
+        zh: '自动汇总多个本机 AI 工具的会话记录，无需手动导出备份',
+        en: 'Automatically gathers local sessions from multiple AI tools with no manual export',
       },
       {
-        zh: '本地优先检索：SQLite + FTS5 全文引擎，个人知识库数据完全自持',
-        en: 'Local-first SQLite FTS5 full-text engine with zero cloud lock-in',
+        zh: '全部数据留在本机，支持快速全文检索与 Markdown 导出',
+        en: 'Everything stays on your machine with instant full-text search and Markdown export',
       },
       {
-        zh: '隐私预览模式：截图分享前自动用占位符隐藏会话文本与敏感路径',
-        en: 'Privacy Preview redacts sensitive text, dates, and counts before screenshots',
+        zh: '隐私预览模式：截图分享前一键替换敏感文本、日期与路径',
+        en: 'Privacy Preview replaces sensitive text, dates, and paths before taking screenshots',
       },
     ],
-    stack: ['TypeScript', 'Rust', 'SQLite FTS5', 'Local-first'],
+    stack: ['TypeScript', 'Rust', 'SQLite', 'Local-first'],
     layout: { span: 'wide', surface: 'light', accent: 'blue' },
     media: {
       type: 'image',
@@ -309,78 +307,88 @@ export const PROJECTS: Project[] = [
 
   // ---------- Row 3: half (6) + half (6) ----------
   {
-    id: 'gmgn-scraper',
-    name: 'gmgn-scraper',
-    format: { zh: '命令行工具 · Crypto', en: 'CLI Tool · On-chain' },
-    year: '2024',
+    id: 'local-dev',
+    name: { zh: 'local-dev · 个人工作台', en: 'local-dev · Personal Workbench' },
+    format: { zh: '本机 AI 工作台 · 推进中', en: 'Local AI Workbench · WIP' },
+    year: '2026',
     tagline: {
-      zh: '零框架 Node.js 命令行采集工具：从 gmgn.ai 抓取链上代币数据落盘本机，方便回测与链上复盘。',
-      en: 'Zero-framework Node.js CLI scraper that pulls token data from gmgn.ai locally for on-chain analysis and review.',
+      zh: '面向日常研发协作的本机工作台：按目标归并散落的工作消息与承诺事项，交给本机 Agent 取证推进，人只聚焦关键决策与确认。',
+      en: 'An on-device workbench for daily collaboration: groups scattered messages and commitments by goal, lets local agents investigate, and keeps humans in charge of decisions.',
     },
-    outcome: { zh: '零框架 · 开箱即跑', en: 'Zero Framework · Local CLI' },
-    role: { zh: '独立开发', en: 'Solo Developer' },
+    outcome: { zh: '目标归并 · 承诺账本 · 人工确认门禁', en: 'Goal Grouping · Commitments · Human Gate' },
+    role: { zh: '独立设计与开发', en: 'Solo Creator' },
+    note: {
+      zh: '自用闭源项目，仅在个人本机运行，无公开访问地址；展示图为脱敏隔离演示数据与抽象架构图。',
+      en: 'Private on-device project with no public endpoint; visuals show redacted demo data and a desensitized architecture diagram.',
+    },
     summary: {
-      zh: '为个人链上数据复盘编写的轻量命令行抓取工具。不引入重型框架，pnpm install 后直接 node index.js 即可把目标代币序列结构化拉取到本机。',
-      en: 'A lightweight command-line scraper for pulling token metrics down to local storage for personal review and scripting — pnpm install, then node index.js.',
+      zh: '日常协作中，需求、追问和口头承诺散落在不同群聊、私聊与任务里，反复切换上下文非常耗精力，也容易漏跟进；而私有工作内容又不适合交给外部云端。local-dev 在本机持续沉淀个人工作上下文和承诺账本，把信息整理、取证分析交由本机 Agent 承接，对外回复与高风险操作严格留给人预览确认。',
+      en: 'Requests, follow-ups, and informal promises easily scatter across chats and tasks, draining focus while raising privacy concerns with cloud tools. local-dev maintains a personal work context and commitment ledger entirely on-device—delegating triage and investigation to local agents while keeping every external reply under human confirmation.',
     },
     highlights: [
       {
-        zh: '极简零框架：Node.js ≥ 18 直接运行，无多余运行时依赖',
-        en: 'Zero-framework Node.js execution with minimal runtime surface',
+        zh: '按工作目标自动归并跨会话线索，清楚区分“待我判断”“待我兑现”与“等待他人”',
+        en: 'Groups cross-chat signals by goal so you instantly see what needs your decision, action, or someone else',
       },
       {
-        zh: '命令行优先：终端直出结构化数据，方便直接衔接下游脚本与看板',
-        en: 'CLI-first output ready to pipe into downstream analysis scripts',
+        zh: '维护可追溯的承诺账本：已兑现的放心放下，未闭环的自动持续跟进',
+        en: 'Keeps an auditable commitment ledger so finished items clear out while open ones stay tracked',
       },
       {
-        zh: '本地可控：链上行情快照留存本机，随时二次过滤与复盘',
-        en: 'Snapshots stay on your own machine for repeatable review',
+        zh: '全程本机闭环运行，对外发送与高风险操作必须经人工预览确认',
+        en: 'Runs 100% on-device with mandatory human preview and approval before any external action',
       },
     ],
-    stack: ['JavaScript', 'Node.js', 'CLI'],
-    layout: { span: 'half', surface: 'dark', accent: 'red' },
+    stack: ['TypeScript', 'Node.js', 'SQLite', 'React'],
+    layout: { span: 'half', surface: 'light', accent: 'red' },
     media: {
-      type: 'terminal',
-      title: 'zsh — gmgn-scraper',
-      command: 'node index.js --chain sol --limit 20',
-      lines: [
-        '✔ session ready (Node.js runtime)',
-        '→ pulling trending token feed from gmgn.ai...',
-        '✔ exported structured snapshot -> ./data/tokens.json',
-      ],
-      footer: 'CLI · On-chain Data',
+      type: 'image',
+      src: '/media/local-dev.webp',
+      alt: { zh: 'local-dev 脱敏隔离演示看板界面', en: 'local-dev redacted demo workbench board' },
     },
-    links: [
-      { label: { zh: 'GitHub', en: 'GitHub' }, href: 'https://github.com/genffy/gmgn-scraper', primary: true },
+    gallery: [
+      {
+        type: 'image',
+        label: { zh: '脱敏演示看板', en: 'Demo Board (Redacted)' },
+        src: '/media/local-dev.webp',
+        alt: { zh: 'local-dev 目标与责任驾驶舱脱敏演示图', en: 'local-dev goals and commitments demo view' },
+      },
+      {
+        type: 'image',
+        label: { zh: '闭环架构图', en: 'Architecture' },
+        src: '/media/local-dev-arch.svg',
+        alt: { zh: 'local-dev 本机工作台脱敏闭环架构图', en: 'local-dev desensitized on-device architecture diagram' },
+      },
     ],
+    links: [],
   },
   {
     id: 'stegastamp-web',
     name: 'StegaStamp Web',
-    format: { zh: 'Web 应用 · 深度学习', en: 'Web App · Deep Learning' },
+    format: { zh: 'Web 应用 · 图像隐写', en: 'Web App · Steganography' },
     year: '2023',
     tagline: {
-      zh: '把深度图像隐写模型 StegaStamp 做成浏览器交互工具：像裁剪照片一样框选区域嵌入肉眼不可见的超链接。',
-      en: 'Interactive browser UI for StegaStamp (CVPR 2020): crop a photo region to encode invisible hyperlinks and decode them back on upload.',
+      zh: '在照片里藏入肉眼不可见的超链接：浏览器框选区域即可编码水印，实拍照片上传后仍可稳定解码还原。',
+      en: 'Hides invisible hyperlinks inside photos right in the browser: crop a region to encode, and decode it back even from physical photographs.',
     },
-    outcome: { zh: '框选即编码 · Next.js + Flask', en: 'Crop to Encode · Next.js + Flask' },
+    outcome: { zh: '框选即编码 · 拍照仍可解码', en: 'Crop to Encode · Photo-Resilient Decode' },
     role: { zh: '独立开发', en: 'Solo Developer' },
     summary: {
-      zh: '给 CVPR 2020 图像隐写模型 StegaStamp 打造的 Web 交互前端：像 cropperjs 一样框选水印区域并输入密文编码，上传物理拍摄照片即可解码；后端由 Flask 承担推理并在下载模型时校验 SHA-256。',
-      en: 'A tactile browser front end for StegaStamp (CVPR 2020). Select the watermark area like cropperjs to encode a secret hyperlink, or upload a photograph to decode it. Inference runs behind a decoupled Python Flask API with SHA-256 verified weights.',
+      zh: '学术界已有把不可见超链接“印”进物理照片的隐写模型，但命令行跑起来门槛太高、很难直观验证实拍效果。这个网页工具把整个流程可视化：像裁图一样框选区域就能写入密文，拍完照传回来即可还原。',
+      en: 'Deep steganography models can embed invisible links into printed photos, yet CLI scripts make them awkward to test. This web tool makes the workflow visual: crop an area to encode a secret and upload a photo to verify decoding.',
     },
     highlights: [
       {
-        zh: '框选即编码：cropperjs 风格交互区域定位，直观验证物理拍照解码效果',
-        en: 'Cropper-style region selection for encoding and verifying physical photos',
+        zh: '像裁剪照片一样框选水印区域，可视化完成隐写编码',
+        en: 'Crop-to-select interface makes encoding invisible watermarks effortless',
       },
       {
-        zh: '前后端解耦：Next.js + TypeScript 交互界面与 Flask 推理服务独立部署',
-        en: 'Clean split between the Next.js front end and Python Flask inference API',
+        zh: '上传屏幕翻拍或打印实拍图即可一键解码验证鲁棒性',
+        en: 'Upload captured or printed photos to verify real-world decoding accuracy',
       },
       {
-        zh: '模型可信校验：下载脚本内置 SHA-256 哈希核验后再自动解压加载',
-        en: 'Model download script verifies SHA-256 checksums before extraction',
+        zh: '将命令行算法封装成开箱即用的在线交互体验',
+        en: 'Turns a research CLI workflow into an interactive browser playground',
       },
     ],
     stack: ['TypeScript', 'Next.js', 'Python', 'Flask'],
@@ -395,45 +403,4 @@ export const PROJECTS: Project[] = [
       { label: { zh: 'GitHub', en: 'GitHub' }, href: 'https://github.com/genffy/stegastamp-web' },
     ],
   },
-
-  /*
-   * ---------- 模板：工作项目 / 闭源脱敏项目（无公开截图时使用 `blueprint` 媒体类型）----------
-   * 需要展示工作代表作或闭源系统时，取消注释并填入真实脱敏信息即可融入同一 Bento 网格：
-   *
-   * {
-   *   id: 'work-workflow-platform',
-   *   name: { zh: '多 Agent 编排与工作流中台', en: 'Multi-Agent Workflow Studio' },
-   *   format: { zh: '工程实践 · 架构脱敏', en: 'Engineering · Desensitized' },
-   *   year: '2026',
-   *   tagline: {
-   *     zh: '可视化编排画布与执行追踪台，支持流式回放、审批门禁与多模型路由。',
-   *     en: 'Visual DAG orchestration canvas and trace studio supporting streaming replay and approvals.',
-   *   },
-   *   outcome: { zh: '12+ 业务线 · 60fps 画布内核', en: '12+ Teams · 60fps Canvas' },
-   *   role: { zh: '前端架构负责人', en: 'Lead Frontend Architect' },
-   *   note: {
-   *     zh: '工作商业项目，界面已脱敏，仅展示核心架构与技术实践。',
-   *     en: 'Commercial work project; UI redacted, architecture and approach summarized.',
-   *   },
-   *   summary: { zh: '背景与核心解法…', en: 'Context and architecture summary…' },
-   *   highlights: [
-   *     { zh: '亮点 1', en: 'Highlight 1' },
-   *     { zh: '亮点 2', en: 'Highlight 2' },
-   *   ],
-   *   stack: ['TypeScript', 'React', 'DAG', 'SSE'],
-   *   layout: { span: 'half', surface: 'light', accent: 'red' },
-   *   media: {
-   *     type: 'blueprint',
-   *     kicker: 'SYSTEM ARCHITECTURE · DESENSITIZED',
-   *     metric: '8w+ runs/day',
-   *     nodes: [
-   *       { step: '01', title: { zh: '多模型路由', en: 'Model Router' }, sub: 'Schema & Guard', accent: 'blue' },
-   *       { step: '02', title: { zh: 'DAG 编排核', en: 'DAG Kernel' }, sub: '60fps · SSE', accent: 'red', focus: true },
-   *       { step: '03', title: { zh: '回放与审批', en: 'Trace & Gate' }, sub: 'Human-in-Loop', accent: 'yellow' },
-   *     ],
-   *     footnote: { zh: '工作项目脱敏架构', en: 'Desensitized work case' },
-   *   },
-   *   links: [],
-   * },
-   */
 ];

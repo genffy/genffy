@@ -15,10 +15,7 @@ const site = LANGS[lang];
 const other: Lang = lang === 'zh' ? 'en' : 'zh';
 const otherSite = LANGS[other];
 
-const isActive = (url: string) => {
-  if (!url.startsWith('/')) return false;
-  return currentPath === url || currentPath.startsWith(`${url.replace(/\/$/, '')}/`);
-};
+const isActive = (url: string) => url.startsWith('/') && currentPath === url;
 ---
 
 <header class="header">
@@ -29,7 +26,7 @@ const isActive = (url: string) => {
         {site.title}
       </a>
       <div class="logo-switches">
-        <button id="theme-toggle" class="theme-toggle" accesskey="t" title={`(${site.ui.toggleTheme})`} aria-label={site.ui.toggleTheme}>
+        <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label={site.ui.toggleTheme}>
           <Fragment set:html={MOON_ICON} />
           <Fragment set:html={SUN_ICON} />
         </button>

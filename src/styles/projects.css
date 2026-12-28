@@ -31,7 +31,7 @@ body.projects-page {
 }
 
 body.projects-page .main {
-  max-width: calc(1080px + var(--gap) * 2);
+  max-width: calc(var(--nav-width) + var(--gap) * 2);
 }
 
 .bento-portfolio [hidden] {
@@ -139,10 +139,15 @@ body.projects-page .main {
 }
 
 .bento-tile:hover,
-.bento-tile:focus-visible {
+.bento-tile:has(.bento-card-trigger:focus-visible) {
   transform: translate(-3px, -3px);
   border-color: var(--primary);
   box-shadow: 6px 6px 0 var(--tile-accent, var(--gf-red));
+}
+
+.bento-tile:has(.bento-card-trigger:focus-visible) {
+  outline: 2px solid var(--gf-link);
+  outline-offset: 2px;
 }
 
 .bento-tile--dark {
@@ -152,7 +157,7 @@ body.projects-page .main {
 }
 
 .bento-tile--dark:hover,
-.bento-tile--dark:focus-visible {
+.bento-tile--dark:has(.bento-card-trigger:focus-visible) {
   border-color: var(--gf-dark-tile-ink);
 }
 
@@ -590,11 +595,32 @@ body.projects-page .main {
   color: var(--primary);
 }
 
+.bento-card-trigger {
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bento-card-trigger::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.bento-card-trigger:focus-visible {
+  outline: none;
+}
+
 .bento-tile--dark .bento-card-title {
   color: var(--gf-dark-tile-ink);
 }
 
-.bento-tile:hover .bento-card-title {
+.bento-tile:hover .bento-card-trigger {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
@@ -1091,7 +1117,7 @@ dialog.bento-drawer[open]:where(:not([data-closing]))::backdrop {
   }
 
   .bento-tile:hover,
-  .bento-tile:focus-visible,
+  .bento-tile:has(.bento-card-trigger:focus-visible),
   .bento-tile:hover .bento-mat-frame,
   .bento-tile:hover .bento-phone img,
   .bento-tile:hover .bp-node {

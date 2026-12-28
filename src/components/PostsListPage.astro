@@ -19,11 +19,11 @@ const prefix = site.prefix;
 const base = `${prefix}/posts/`;
 const links = paginationLinks(base, page, total);
 const title = site.ui.posts;
-const pageTitle = page === 1 ? title : `${title} · ${page}`;
+const pageTitle = page === 1 ? `${title} | ${site.title}` : `${title} · ${page} | ${site.title}`;
 const path = page === 1 ? base : `${base}page/${page}/`;
 ---
 
-<BaseLayout lang={lang} title={pageTitle} description={site.description} path={path}>
+<BaseLayout lang={lang} title={pageTitle} description={site.description} path={path} bodyClass="list">
   <header class="page-header">
     <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
       <a href={lang === 'zh' ? '/' : '/en/'}>{site.ui.home}</a>

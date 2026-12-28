@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#C2B69E" opacity="0.55" />
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B6256" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E5363B" />
+    </marker>
+  </defs>
+
+  <!-- Cream Paper Background -->
+  <rect width="1280" height="800" fill="#F6F1E7" />
+  <rect width="1280" height="800" fill="url(#grid)" />
+
+  <!-- Top Brand Proportion Stripe -->
+  <rect x="0" y="0" width="794" height="6" fill="#E5363B" />
+  <rect x="794" y="0" width="333" height="6" fill="#FFD93D" />
+  <rect x="1127" y="0" width="153" height="6" fill="#0B4DA8" />
+
+  <!-- Header -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif">
+    <text x="64" y="72" font-size="15" font-weight="700" letter-spacing="2.4" fill="#6B6256" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">LOCAL-DEV · SYSTEM ARCHITECTURE (DESENSITIZED)</text>
+    <text x="64" y="114" font-size="34" font-weight="800" fill="#29241C">本机个人工作台闭环流转</text>
+    <rect x="976" y="78" width="240" height="38" rx="19" fill="#29241C" />
+    <circle cx="1002" cy="97" r="5" fill="#FFD93D" />
+    <text x="1020" y="103" font-size="14" font-weight="600" fill="#F6F1E7">100% On-Device · 无云端外泄</text>
+  </g>
+
+  <!-- Outer Local Boundary -->
+  <rect x="64" y="152" width="1152" height="584" rx="20" fill="#FBF8F1" stroke="#D9D0BE" stroke-width="2" stroke-dasharray="8 6" />
+  <text x="92" y="186" font-size="13" font-weight="700" fill="#6B6256" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">LOCAL MACHINE BOUNDARY</text>
+
+  <!-- Column 1: Signal Intake -->
+  <g transform="translate(96, 218)">
+    <rect width="240" height="442" rx="16" fill="#F6F1E7" stroke="#D9D0BE" stroke-width="1.5" />
+    <rect x="20" y="20" width="36" height="6" rx="3" fill="#0B4DA8" />
+    <text x="20" y="54" font-size="12" font-weight="700" fill="#0B4DA8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">01 · SIGNAL INTAKE</text>
+    <text x="20" y="84" font-size="22" font-weight="800" fill="#29241C">多源工作线索</text>
+
+    <rect x="20" y="110" width="200" height="84" rx="12" fill="#FBF8F1" stroke="#D9D0BE" stroke-width="1.5" />
+    <text x="36" y="142" font-size="16" font-weight="700" fill="#29241C">群聊与私聊消息</text>
+    <text x="36" y="168" font-size="13" fill="#6B6256">按规则准入与静默去重</text>
+
+    <rect x="20" y="212" width="200" height="84" rx="12" fill="#FBF8F1" stroke="#D9D0BE" stroke-width="1.5" />
+    <text x="36" y="244" font-size="16" font-weight="700" fill="#29241C">文档与进展动态</text>
+    <text x="36" y="270" font-size="13" fill="#6B6256">识别截止时间与变动线索</text>
+
+    <rect x="20" y="314" width="200" height="84" rx="12" fill="#FBF8F1" stroke="#D9D0BE" stroke-width="1.5" />
+    <text x="36" y="346" font-size="16" font-weight="700" fill="#29241C">本机研发成果</text>
+    <text x="36" y="372" font-size="13" fill="#6B6256">自动关联已有目标作为旁证</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="336" y1="439" x2="394" y2="439" stroke="#6B6256" stroke-width="2.5" marker-end="url(#arrow)" />
+
+  <!-- Column 2: Core Workbench & Commitment Ledger (Hero Highlight with Hard Red Shadow) -->
+  <g transform="translate(402, 218)">
+    <!-- Hard shadow -->
+    <rect x="8" y="8" width="388" height="442" rx="16" fill="#E5363B" />
+    <rect width="388" height="442" rx="16" fill="#FBF8F1" stroke="#29241C" stroke-width="2" />
+    <rect x="24" y="20" width="44" height="6" rx="3" fill="#E5363B" />
+    <text x="24" y="54" font-size="12" font-weight="700" fill="#D01F25" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">02 · WORKBENCH CORE</text>
+    <text x="24" y="84" font-size="22" font-weight="800" fill="#29241C">工作理解与承诺账本</text>
+
+    <!-- Sub-card A: Goal & Triage -->
+    <rect x="24" y="108" width="340" height="92" rx="12" fill="#F6F1E7" stroke="#D9D0BE" stroke-width="1.5" />
+    <text x="42" y="140" font-size="16" font-weight="700" fill="#29241C">跨会话目标归并</text>
+    <text x="42" y="166" font-size="13" fill="#6B6256">聚合分散的上下文与追问，避免重复建单与遗漏</text>
+
+    <!-- Sub-card B: Commitment Ledger -->
+    <rect x="24" y="216" width="340" height="106" rx="12" fill="#23201E" />
+    <text x="42" y="248" font-size="16" font-weight="700" fill="#F2ECDF">独立责任与承诺追踪</text>
+    <text x="42" y="274" font-size="13" fill="#A39A8B">明确区分「本人待办 / 等待协作方 / Agent 推进」</text>
+    <rect x="42" y="288" width="90" height="22" rx="11" fill="#E5363B" />
+    <text x="58" y="303" font-size="11" font-weight="700" fill="#FFFFFF">待本人判断</text>
+    <rect x="142" y="288" width="90" height="22" rx="11" fill="#FFD93D" />
+    <text x="158" y="303" font-size="11" font-weight="700" fill="#29241C">等待协作方</text>
+    <rect x="242" y="288" width="98" height="22" rx="11" fill="#5B9BFF" />
+    <text x="255" y="303" font-size="11" font-weight="700" fill="#1B1917">已兑现可放下</text>
+
+    <!-- Sub-card C: Native Agent Dispatch -->
+    <rect x="24" y="338" width="340" height="80" rx="12" fill="#F6F1E7" stroke="#D9D0BE" stroke-width="1.5" />
+    <text x="42" y="368" font-size="16" font-weight="700" fill="#29241C">原生 Agent 自主取证与执行</text>
+    <text x="42" y="394" font-size="13" fill="#6B6256">零侵入调用宿主原生能力，只传递材料与目标边界</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="798" y1="439" x2="856" y2="439" stroke="#E5363B" stroke-width="2.5" marker-end="url(#arrow-red)" />
+
+  <!-- Column 3: Human Gate & Board -->
+  <g transform="translate(866, 218)">
+    <rect width="318" height="442" rx="16" fill="#F6F1E7" stroke="#D9D0BE" stroke-width="1.5" />
+    <rect x="22" y="20" width="36" height="6" rx="3" fill="#FFD93D" />
+    <text x="22" y="54" font-size="12" font-weight="700" fill="#7A5900" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">03 · HUMAN IN THE LOOP</text>
+    <text x="22" y="84" font-size="22" font-weight="800" fill="#29241C">驾驶舱与确认门禁</text>
+
+    <rect x="22" y="110" width="274" height="106" rx="12" fill="#FBF8F1" stroke="#D9D0BE" stroke-width="1.5" />
+    <text x="40" y="142" font-size="16" font-weight="700" fill="#29241C">本机工作驾驶舱</text>
+    <text x="40" y="168" font-size="13" fill="#6B6256">一屏查看依据、进展与待答问题</text>
+    <text x="40" y="192" font-size="13" fill="#6B6256">支持随时纠偏并沉淀个人习惯</text>
+
+    <rect x="22" y="236" width="274" height="162" rx="12" fill="#FBF8F1" stroke="#29241C" stroke-width="1.5" />
+    <rect x="40" y="256" width="110" height="24" rx="12" fill="#FFD93D" />
+    <text x="53" y="272" font-size="12" font-weight="700" fill="#29241C">人工确认红线</text>
+    <text x="40" y="308" font-size="16" font-weight="700" fill="#29241C">预览审阅后再外发</text>
+    <text x="40" y="336" font-size="13" fill="#6B6256">回复草稿与高风险动作必须由人</text>
+    <text x="40" y="358" font-size="13" fill="#6B6256">逐条核准，绝不静默擅自对外执行</text>
+  </g>
+
+  <!-- Feedback Loop Arrow -->
+  <path d="M 1025 660 L 1025 702 L 596 702 L 596 672" stroke="#6B6256" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow)" />
+  <rect x="720" y="688" width="186" height="26" rx="13" fill="#EDE5D3" />
+  <text x="738" y="706" font-size="12" font-weight="600" fill="#3A342B">人工纠偏与反馈持续沉淀</text>
+</svg>

@@ -102,11 +102,6 @@ function getDrawerSlides(project: Project): GalleryItem[] {
           <article
             class:list={['bento-tile', `bento-span--${span}`, { 'bento-tile--dark': surface === 'dark' }]}
             style={`--tile-accent: ${accentCssVar(accent)}`}
-            data-open-project={project.id}
-            tabindex="0"
-            role="button"
-            aria-haspopup="dialog"
-            aria-label={`${name} — ${project.tagline[lang]}`}
           >
             <ProjectMedia project={project} lang={lang} />
 
@@ -135,7 +130,16 @@ function getDrawerSlides(project: Project): GalleryItem[] {
               </div>
 
               <div class="bento-copy">
-                <h2 class="bento-card-title">{name}</h2>
+                <h2 class="bento-card-title">
+                  <button
+                    type="button"
+                    class="bento-card-trigger"
+                    data-open-project={project.id}
+                    aria-haspopup="dialog"
+                  >
+                    {name}
+                  </button>
+                </h2>
                 <p class="bento-card-tagline">{project.tagline[lang]}</p>
               </div>
 
@@ -379,21 +383,11 @@ function getDrawerSlides(project: Project): GalleryItem[] {
       if (updateHash) history.replaceState(null, '', `#${encodeURIComponent(id)}`);
     };
 
-    // Card click & keyboard open (ignore clicks on the direct corner ↗ link)
-    portfolio.querySelectorAll<HTMLElement>('[data-open-project]').forEach((tile) => {
-      const id = tile.dataset.openProject;
+    // Native button triggers inside headings (stretched across card via ::after; external ↗ link sits above via z-index)
+    portfolio.querySelectorAll<HTMLButtonElement>('button[data-open-project]').forEach((trigger) => {
+      const id = trigger.dataset.openProject;
       if (!id) return;
-      tile.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', (event) => event.stopPropagation());
-      });
-      tile.addEventListener('click', () => openDrawer(id));
-      tile.addEventListener('keydown', (event) => {
-        if (event.target !== tile) return;
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          openDrawer(id);
-        }
-      });
+      trigger.addEventListener('click', () => openDrawer(id));
     });
 
     drawerCloseBtn.addEventListener('click', () => closeDrawer());

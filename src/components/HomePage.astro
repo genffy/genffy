@@ -15,7 +15,7 @@ const prefix = site.prefix;
 const path = lang === 'zh' ? '/' : '/en/';
 const icons = socialIconsFor(lang);
 const buttons = [
-  { name: site.ui.archives, url: `${prefix}/archives/` },
+  { name: lang === 'en' ? 'Archives' : site.ui.archives, url: `${prefix}/archives/` },
   { name: site.ui.tags, url: `${prefix}/tags/` },
 ];
 ---

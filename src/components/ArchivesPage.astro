@@ -47,7 +47,7 @@ for (const card of cards) {
 }
 ---
 
-<BaseLayout lang={lang} title={`${site.ui.archives} | ${site.title}`} description={site.description} path={path}>
+<BaseLayout lang={lang} title={`${site.ui.archives} | ${site.title}`} description={site.description} path={path} bodyClass="list">
   <header class="page-header">
     <h1>
       {site.ui.archives}
@@ -57,40 +57,38 @@ for (const card of cards) {
     </h1>
   </header>
 
-  <div class="archive-posts">
-    {
-      years.map(({ year, months, count }) => (
-        <div class="archive-year">
-          <h2 class="archive-year-header" id={String(year)}>
-            <a class="archive-header-link" href={`#${year}`}>{year}</a>
-            <sup class="archive-count">&nbsp;{count}</sup>
-          </h2>
-          {months.map(({ month, name, posts: monthPosts }) => {
-            const anchor = `${year}-${name}`;
-            return (
-              <div class="archive-month">
-                <h3 class="archive-month-header" id={anchor}>
-                  <a class="archive-header-link" href={`#${anchor}`}>{name}</a>
-                  <sup class="archive-count">&nbsp;{monthPosts.length}</sup>
-                </h3>
-                <div class="archive-posts">
-                  {monthPosts.map(({ post, text }) => (
-                    <div class="archive-entry">
-                      <h3 class="archive-entry-title entry-hint-parent">{post.data.title}</h3>
-                      <div class="archive-meta">
-                        <span title={post.data.date.toISOString()}>{site.ui.formatDate(post.data.date)}</span>&nbsp;·&nbsp;
-                        <span>{site.ui.readTime(text.minutes)}</span>&nbsp;·&nbsp;
-                        <span>{post.data.author}</span>
-                      </div>
-                      <a class="entry-link" aria-label={`post link to ${post.data.title}`} href={`${prefix}/posts/${post.id}/`} />
+  {
+    years.map(({ year, months, count }) => (
+      <div class="archive-year">
+        <h2 class="archive-year-header" id={String(year)}>
+          <a class="archive-header-link" href={`#${year}`}>{year}</a>
+          <sup class="archive-count">&nbsp;{count}</sup>
+        </h2>
+        {months.map(({ month, name, posts: monthPosts }) => {
+          const anchor = `${year}-${name}`;
+          return (
+            <div class="archive-month">
+              <h3 class="archive-month-header" id={anchor}>
+                <a class="archive-header-link" href={`#${anchor}`}>{name}</a>
+                <sup class="archive-count">&nbsp;{monthPosts.length}</sup>
+              </h3>
+              <div class="archive-posts">
+                {monthPosts.map(({ post, text }) => (
+                  <div class="archive-entry">
+                    <h3 class="archive-entry-title entry-hint-parent">{post.data.title}</h3>
+                    <div class="archive-meta">
+                      <span title={post.data.date.toISOString()}>{site.ui.formatDate(post.data.date)}</span>&nbsp;·&nbsp;
+                      <span>{site.ui.readTime(text.minutes)}</span>&nbsp;·&nbsp;
+                      <span>{post.data.author}</span>
                     </div>
-                  ))}
-                </div>
+                    <a class="entry-link" aria-label={`post link to ${post.data.title}`} href={`${prefix}/posts/${post.id}/`} />
+                  </div>
+                ))}
               </div>
-            );
-          })}
-        </div>
-      ))
-    }
-  </div>
+            </div>
+          );
+        })}
+      </div>
+    ))
+  }
 </BaseLayout>

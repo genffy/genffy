@@ -35,12 +35,12 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--gf-font-sans);
+  font-family: -apple-system, BlinkMacSystemFont, 'segoe ui', Roboto, Oxygen, Ubuntu, Cantarell, 'open sans', 'helvetica neue', sans-serif;
   font-size: 18px;
   line-height: 1.6;
   word-break: break-word;
   background: var(--theme);
-  color: var(--content);
+  color: var(--primary);
 }
 
 .list {
@@ -264,18 +264,6 @@ img {
 
 /* ---------- Header ---------- */
 
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 11;
-  display: flex;
-  justify-content: space-between;
-  padding: 15px 25px;
-  font-size: 14px;
-  font-weight: 500;
-  background: var(--theme);
-}
-
 .header-nav {
   display: flex;
   flex-wrap: wrap;
@@ -386,10 +374,6 @@ img {
   max-width: calc(var(--main-width) + var(--gap) * 2);
   margin: auto;
   padding: var(--gap);
-}
-
-.list .main {
-  max-width: calc(var(--nav-width) + var(--gap) * 2);
 }
 
 .page-header h1 {
@@ -1026,7 +1010,7 @@ video {
   --secondary: var(--gf-muted);
   --tertiary: var(--gf-rule);
   --content: var(--gf-text-soft);
-  --code-block-bg: var(--gf-paper-deep);
+  --code-block-bg: var(--gf-asphalt-deep);
   --code-bg: var(--gf-paper-deep);
   --border: var(--gf-rule);
   --radius: var(--gf-radius);
@@ -1041,7 +1025,7 @@ video {
   --secondary: var(--gf-dim);
   --tertiary: var(--gf-asphalt-rule);
   --content: var(--gf-text-soft-dark);
-  --code-block-bg: var(--gf-asphalt-deep);
+  --code-block-bg: var(--gf-asphalt-raised);
   --code-bg: #2b2825;
   --border: var(--gf-asphalt-rule);
   color-scheme: dark;
@@ -1139,7 +1123,6 @@ kbd {
   margin: 0 0 var(--content-gap);
   padding: 10px;
   background: var(--code-block-bg) !important;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow-x: auto;
   direction: ltr;
@@ -1147,15 +1130,17 @@ kbd {
 }
 
 .md-content pre code {
-  display: block;
+  display: grid;
+  margin: auto 0;
   padding: 0;
+  color: #d5d5d6;
   background: none;
   overflow-x: auto;
   line-height: 1.6;
 }
 
 .md-content pre code :where(span) {
-  color: var(--shiki-light);
+  color: var(--shiki-dark, #d5d5d6);
 }
 
 .md-content pre code,
@@ -1163,17 +1148,9 @@ kbd {
   background-color: initial;
 }
 
-:root[data-theme='dark'] .md-content pre code span {
-  color: var(--shiki-dark);
-}
-
-/* Shiki marks the block's own text colour on the <pre>; keep it readable in both themes */
+/* Shiki marks the block's own text colour on the <pre>; keep it readable on the dark code block */
 .md-content pre.astro-code {
-  color: var(--shiki-light);
-}
-
-:root[data-theme='dark'] .md-content pre.astro-code {
-  color: var(--shiki-dark);
+  color: var(--shiki-dark, #d5d5d6);
 }
 
 .copy-code {
@@ -1181,17 +1158,12 @@ kbd {
   position: absolute;
   top: 4px;
   right: 4px;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.8);
   background: rgba(78, 78, 78, 0.8);
   border-radius: var(--radius);
-  padding: 2px 8px;
-  font-size: 13px;
+  padding: 0 5px;
+  font-size: 14px;
   user-select: none;
-}
-
-:root[data-theme='light'] .md-content pre .copy-code {
-  color: rgba(255, 255, 255, 0.9);
-  background: rgba(41, 36, 28, 0.75);
 }
 
 .md-content pre:hover .copy-code,
