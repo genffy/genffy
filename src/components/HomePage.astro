@@ -32,7 +32,7 @@ const buttons = [
     <div class="profile_inner">
       <img draggable="false" src={site.profile.imageUrl} alt={site.profile.imageTitle} title={site.profile.imageTitle} height="150" width="150" />
       <h1>{site.profile.title}</h1>
-      <span>{site.profile.subtitle}</span>
+      {site.profile.subtitle && <span>{site.profile.subtitle}</span>}
       <div class="social-icons">
         {icons.map((icon) => <a href={icon.url} target="_blank" rel="noopener noreferrer me" title={icon.title}><Fragment set:html={icon.svg} /></a>)}
       </div>
