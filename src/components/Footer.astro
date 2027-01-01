@@ -10,9 +10,18 @@ const site = LANGS[lang];
 ---
 
 <footer class="footer">
-  <span>© {SITE.copyrightYear} <a href={lang === 'zh' ? '/' : '/en/'}>{site.ui.copyright}</a></span> ·
+  <span>© <time data-copyright-year>{SITE.copyrightYear}</time> <a href={lang === 'zh' ? '/' : '/en/'}>{site.ui.copyright}</a></span> ·
   <span>
     {site.ui.poweredBy}
     <a href="https://astro.build/" rel="noopener" target="_blank">Astro</a>
   </span>
 </footer>
+
+<script>
+  const yearEl = document.querySelector<HTMLElement>('[data-copyright-year]');
+  if (yearEl) {
+    const currentYear = new Date().getFullYear();
+    const fallbackYear = Number(yearEl.textContent) || 0;
+    if (currentYear > fallbackYear) yearEl.textContent = String(currentYear);
+  }
+</script>

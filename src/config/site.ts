@@ -23,10 +23,11 @@ export const SITE = {
     appleTouch: '/brand/apple-touch-icon.png',
     icon192: '/brand/icon-192.png',
   },
+  /** Browser chrome colour while the theme is still being decided. */
   themeColor: { light: '#F6F1E7', dark: '#1B1917' },
   msTileColor: '#1B1917',
-  /** Browser chrome colour while the theme is still being decided. */
-  copyrightYear: 2026,
+  /** Build-time copyright year fallback (also updated client-side in Footer.astro). */
+  copyrightYear: new Date().getFullYear(),
   /** "分享" / "Share" link in the top navigation bar (sister site). */
   shareUrl: 'https://share.genffy.com/',
   /** Comments (giscus). `mapping: pathname` ties threads to the URL, so URLs must stay stable. */
